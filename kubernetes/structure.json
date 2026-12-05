@@ -1,0 +1,6 @@
+{
+  "items": [
+    { "path": "01-ghost-deployment" },
+    { "path": "02-healthy-pods-504" }
+  ]
+}

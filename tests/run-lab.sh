@@ -5,12 +5,12 @@
 #
 # Run it on any disposable cluster, e.g. the free Killercoda Kubernetes playground:
 #   git clone https://github.com/<you>/ProdBreak && cd ProdBreak
-#   bash tests/run-lab.sh 01-ghost-deployment
-#   bash tests/run-lab.sh 02-healthy-pods-504
+#   bash tests/run-lab.sh kubernetes/01-ghost-deployment
+#   bash tests/run-lab.sh kubernetes/02-healthy-pods-504
 #
 # WARNING: creates/deletes namespaces and edits node image caches. Never run on a real cluster.
 set -u
-LAB="${1:?usage: $0 <lab-dir>   e.g. 01-ghost-deployment}"
+LAB="${1:?usage: $0 <lab-dir>   e.g. kubernetes/01-ghost-deployment}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 LABDIR="$ROOT/$LAB"
 [ -d "$LABDIR" ] || { echo "no such lab: $LABDIR"; exit 2; }
