@@ -1,0 +1,32 @@
+{
+  "title": "02: Healthy Pods, 504 Timeouts - The Lying 1/1 Running",
+  "description": "Pods look healthy in kubectl, yet users get 504 Gateway Timeouts. Diagnose 3 distinct production causes.",
+  "details": {
+    "intro": { "text": "intro.md" },
+    "steps": [
+      {
+        "title": "Case 1: The Impatient Gateway (Proxy Read-Timeout Mismatch)",
+        "text": "step1/text.md",
+        "background": "step1/background.sh",
+        "foreground": "step1/foreground.sh",
+        "verify": "step1/verify.sh"
+      },
+      {
+        "title": "Case 2: The Lying /healthz (Silent Egress Blackhole)",
+        "text": "step2/text.md",
+        "background": "step2/background.sh",
+        "foreground": "step2/foreground.sh",
+        "verify": "step2/verify.sh"
+      },
+      {
+        "title": "Case 3: The Starved Container (CFS CPU Throttling)",
+        "text": "step3/text.md",
+        "background": "step3/background.sh",
+        "foreground": "step3/foreground.sh",
+        "verify": "step3/verify.sh"
+      }
+    ],
+    "finish": { "text": "finish.md" }
+  },
+  "backend": { "imageid": "kubernetes-kubeadm-2nodes" }
+}
