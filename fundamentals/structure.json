@@ -13,6 +13,9 @@
       "path": "proxies"
     },
     {
+      "path": "containers"
+    },
+    {
       "path": "deploys"
     },
     {

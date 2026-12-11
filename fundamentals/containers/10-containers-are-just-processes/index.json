@@ -1,0 +1,45 @@
+{
+  "title": "10: Containers Are Just Processes (PID 1, Images, Networks, Volumes)",
+  "description": "Build container behaviour from Linux primitives (namespaces, chroot, overlayfs) and fix 4 real container failures: a PID 1 that ignores SIGTERM, 'file not found' for a file that exists, a service unreachable from outside, and data lost on restart.",
+  "details": {
+    "intro": {
+      "text": "intro.md"
+    },
+    "steps": [
+      {
+        "title": "Case 1: The Container That Takes 5 Seconds to Stop (PID 1 and SIGTERM)",
+        "text": "step1/text.md",
+        "background": "step1/background.sh",
+        "foreground": "step1/foreground.sh",
+        "verify": "step1/verify.sh"
+      },
+      {
+        "title": "Case 2: \"No Such File or Directory\" for a File That Exists (The Image)",
+        "text": "step2/text.md",
+        "background": "step2/background.sh",
+        "foreground": "step2/foreground.sh",
+        "verify": "step2/verify.sh"
+      },
+      {
+        "title": "Case 3: Works Inside, Refused From Outside (Network Namespace)",
+        "text": "step3/text.md",
+        "background": "step3/background.sh",
+        "foreground": "step3/foreground.sh",
+        "verify": "step3/verify.sh"
+      },
+      {
+        "title": "Case 4: The Orders That Vanish on Restart (Layers and Volumes)",
+        "text": "step4/text.md",
+        "background": "step4/background.sh",
+        "foreground": "step4/foreground.sh",
+        "verify": "step4/verify.sh"
+      }
+    ],
+    "finish": {
+      "text": "finish.md"
+    }
+  },
+  "backend": {
+    "imageid": "ubuntu"
+  }
+}
