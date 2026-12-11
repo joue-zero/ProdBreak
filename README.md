@@ -20,22 +20,22 @@ Ten ground-up labs on a single Ubuntu VM: Linux processes, TCP, HTTP, proxies (5
 
 | Lab | Interview prompt |
 | :-- | :-- |
-| [03: The Service That Won't Start or Won't Stay Up](fundamentals/linux/03-service-wont-stay-up/README.md) | *"A service keeps crashing, or won't start. How do you investigate?"* |
-| [04: Can't Connect: Refused, Timed Out, or Reset?](fundamentals/networking/04-refused-timeout-reset/README.md) | *"How do you tell refused from timed out from reset?"* |
-| [05: HTTP by Hand: Why Is It a 400?](fundamentals/http/05-bad-request-by-hand/README.md) | *"A client gets 400 Bad Request. How do you find out why?"* |
-| [06: Bad Gateway (502)](fundamentals/proxies/06-bad-gateway-502/README.md) | *"Users get 502s. What does that mean and how do you debug it?"* |
-| [07: Service Unavailable (503)](fundamentals/proxies/07-service-unavailable-503/README.md) | *"Users get 503s. Who is deciding to refuse them?"* |
-| [08: Gateway Timeout (504)](fundamentals/proxies/08-gateway-timeout-504/README.md) | *"Users get 504s. Whose stopwatch fired?"* |
-| [09: Internal Server Error (500)](fundamentals/proxies/09-internal-server-error-500/README.md) | *"Users get 500s. Where do you look first?"* |
-| [10: Containers Are Just Processes](fundamentals/containers/10-containers-are-just-processes/README.md) | *"What is a container, really? Why does it stop slowly, work inside but not outside, or lose data?"* |
-| [11: The Deploy That Dropped Users](fundamentals/deploys/11-zero-downtime-deploys/README.md) | *"Deploys succeed but users see errors during the rollout."* |
-| [12: Paged for a 5xx Spike](fundamentals/observability/12-find-the-5xx-spike/README.md) | *"The 5xx rate is up. How do you find out why from logs?"* |
+| [03: The Service That Won't Start or Won't Stay Up](fundamentals/03-service-wont-stay-up/README.md) | *"A service keeps crashing, or won't start. How do you investigate?"* |
+| [04: Can't Connect: Refused, Timed Out, or Reset?](fundamentals/04-refused-timeout-reset/README.md) | *"How do you tell refused from timed out from reset?"* |
+| [05: HTTP by Hand: Why Is It a 400?](fundamentals/05-bad-request-by-hand/README.md) | *"A client gets 400 Bad Request. How do you find out why?"* |
+| [06: Bad Gateway (502)](fundamentals/06-bad-gateway-502/README.md) | *"Users get 502s. What does that mean and how do you debug it?"* |
+| [07: Service Unavailable (503)](fundamentals/07-service-unavailable-503/README.md) | *"Users get 503s. Who is deciding to refuse them?"* |
+| [08: Gateway Timeout (504)](fundamentals/08-gateway-timeout-504/README.md) | *"Users get 504s. Whose stopwatch fired?"* |
+| [09: Internal Server Error (500)](fundamentals/09-internal-server-error-500/README.md) | *"Users get 500s. Where do you look first?"* |
+| [10: Containers Are Just Processes](fundamentals/10-containers-are-just-processes/README.md) | *"What is a container, really? Why does it stop slowly, work inside but not outside, or lose data?"* |
+| [11: The Deploy That Dropped Users](fundamentals/11-zero-downtime-deploys/README.md) | *"Deploys succeed but users see errors during the rollout."* |
+| [12: Paged for a 5xx Spike](fundamentals/12-find-the-5xx-spike/README.md) | *"The 5xx rate is up. How do you find out why from logs?"* |
 
 Each lab folder has a `README.md` with the interview breakdown (60-second answer, investigation order, follow-up traps) and a Killercoda scenario with hints, solutions and automated checks.
 
 ## Repository layout
 ```
-<topic>/                  e.g. kubernetes/, fundamentals/, cicd/  (fundamentals/ nests modules: linux/, networking/, http/, proxies/, containers/, deploys/, observability/)
+<topic>/                  e.g. kubernetes/, fundamentals/, cicd/  (fundamentals/ is one flat course, ordered by lab number)
   structure.json          lab order within the topic
   NN-lab-name/            one interview question = one lab
     index.json            Killercoda scenario definition
@@ -67,10 +67,10 @@ bash tests/run-lab.sh kubernetes/02-healthy-pods-504
 The `fundamentals/` labs need only a **disposable Ubuntu VM with root** (the [Killercoda Ubuntu playground](https://killercoda.com/playgrounds/scenario/ubuntu) works). They install their own packages and change system state (`iptables`, `/etc/hosts`, network namespaces), so never run them on a machine you care about:
 
 ```bash
-for lab in linux/03-service-wont-stay-up networking/04-refused-timeout-reset http/05-bad-request-by-hand \
-           proxies/06-bad-gateway-502 proxies/07-service-unavailable-503 proxies/08-gateway-timeout-504 \
-           proxies/09-internal-server-error-500 containers/10-containers-are-just-processes \
-           deploys/11-zero-downtime-deploys observability/12-find-the-5xx-spike; do
+for lab in 03-service-wont-stay-up 04-refused-timeout-reset 05-bad-request-by-hand \
+           06-bad-gateway-502 07-service-unavailable-503 08-gateway-timeout-504 \
+           09-internal-server-error-500 10-containers-are-just-processes \
+           11-zero-downtime-deploys 12-find-the-5xx-spike; do
   bash tests/run-lab.sh fundamentals/$lab
 done
 ```

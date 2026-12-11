@@ -1,25 +1,34 @@
 {
   "items": [
     {
-      "path": "linux"
+      "path": "03-service-wont-stay-up"
     },
     {
-      "path": "networking"
+      "path": "04-refused-timeout-reset"
     },
     {
-      "path": "http"
+      "path": "05-bad-request-by-hand"
     },
     {
-      "path": "proxies"
+      "path": "06-bad-gateway-502"
     },
     {
-      "path": "containers"
+      "path": "07-service-unavailable-503"
     },
     {
-      "path": "deploys"
+      "path": "08-gateway-timeout-504"
     },
     {
-      "path": "observability"
+      "path": "09-internal-server-error-500"
+    },
+    {
+      "path": "10-containers-are-just-processes"
+    },
+    {
+      "path": "11-zero-downtime-deploys"
+    },
+    {
+      "path": "12-find-the-5xx-spike"
     }
   ]
 }
