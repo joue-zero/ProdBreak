@@ -1,0 +1,45 @@
+{
+  "title": "03: The Service That Won't Start or Won't Stay Up",
+  "description": "A service on a Linux host is crash-looping or misbehaving. Learn the investigation ladder (is it running, what did it exit with, what does it hold, what are its limits) and fix 4 real variants: CRLF script, port already in use, too many open files, and a full disk that du can't explain.",
+  "details": {
+    "intro": {
+      "text": "intro.md"
+    },
+    "steps": [
+      {
+        "title": "Case 1: Restarting Forever With Exit Code 127 (The Invisible Carriage Return)",
+        "text": "step1/text.md",
+        "background": "step1/background.sh",
+        "foreground": "step1/foreground.sh",
+        "verify": "step1/verify.sh"
+      },
+      {
+        "title": "Case 2: Address Already in Use (The Release That Never Left)",
+        "text": "step2/text.md",
+        "background": "step2/background.sh",
+        "foreground": "step2/foreground.sh",
+        "verify": "step2/verify.sh"
+      },
+      {
+        "title": "Case 3: Healthy Process, Hanging Clients (Too Many Open Files)",
+        "text": "step3/text.md",
+        "background": "step3/background.sh",
+        "foreground": "step3/foreground.sh",
+        "verify": "step3/verify.sh"
+      },
+      {
+        "title": "Case 4: Disk 100% Full, But `du` Says It's Empty",
+        "text": "step4/text.md",
+        "background": "step4/background.sh",
+        "foreground": "step4/foreground.sh",
+        "verify": "step4/verify.sh"
+      }
+    ],
+    "finish": {
+      "text": "finish.md"
+    }
+  },
+  "backend": {
+    "imageid": "ubuntu"
+  }
+}

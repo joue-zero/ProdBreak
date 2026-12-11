@@ -1,0 +1,45 @@
+{
+  "title": "12: Paged for a 5xx Spike - Find It in the Logs",
+  "description": "You are paged for a 5xx spike and all you have is an access log. Learn to slice errors by route, time, instance and denominator with awk, and why each slice answers a different question, across 4 real investigations.",
+  "details": {
+    "intro": {
+      "text": "intro.md"
+    },
+    "steps": [
+      {
+        "title": "Case 1: Which Route Is Failing? (Normalise Before You Group)",
+        "text": "step1/text.md",
+        "background": "step1/background.sh",
+        "foreground": "step1/foreground.sh",
+        "verify": "step1/verify.sh"
+      },
+      {
+        "title": "Case 2: When Did It Start, and What Changed?",
+        "text": "step2/text.md",
+        "background": "step2/background.sh",
+        "foreground": "step2/foreground.sh",
+        "verify": "step2/verify.sh"
+      },
+      {
+        "title": "Case 3: Errors Everywhere, Cause Nowhere (Slice by Instance)",
+        "text": "step3/text.md",
+        "background": "step3/background.sh",
+        "foreground": "step3/foreground.sh",
+        "verify": "step3/verify.sh"
+      },
+      {
+        "title": "Case 4: Is the SLO Breached? (The Denominator Problem)",
+        "text": "step4/text.md",
+        "background": "step4/background.sh",
+        "foreground": "step4/foreground.sh",
+        "verify": "step4/verify.sh"
+      }
+    ],
+    "finish": {
+      "text": "finish.md"
+    }
+  },
+  "backend": {
+    "imageid": "ubuntu"
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "title": "08: Gateway Timeout - Who Ran Out of Patience?",
+  "description": "Users get 504 Gateway Timeout while everything looks healthy. Learn to find which stopwatch fired and where the time went: timeout mismatch, a saturated single worker, a multi-hop timeout stack, and a hung dependency.",
+  "details": {
+    "intro": {
+      "text": "intro.md"
+    },
+    "steps": [
+      {
+        "title": "Case 1: The Impatient Proxy (Timeout Mismatch)",
+        "text": "step1/text.md",
+        "background": "step1/background.sh",
+        "foreground": "step1/foreground.sh",
+        "verify": "step1/verify.sh"
+      },
+      {
+        "title": "Case 2: The One-Lane Road (Saturated Single Worker)",
+        "text": "step2/text.md",
+        "background": "step2/background.sh",
+        "foreground": "step2/foreground.sh",
+        "verify": "step2/verify.sh"
+      },
+      {
+        "title": "Case 3: The Messenger (A Timeout Stack Across Two Proxies)",
+        "text": "step3/text.md",
+        "background": "step3/background.sh",
+        "foreground": "step3/foreground.sh",
+        "verify": "step3/verify.sh"
+      },
+      {
+        "title": "Case 4: The Hung Dependency (A Stuck Job Holds the Lock)",
+        "text": "step4/text.md",
+        "background": "step4/background.sh",
+        "foreground": "step4/foreground.sh",
+        "verify": "step4/verify.sh"
+      }
+    ],
+    "finish": {
+      "text": "finish.md"
+    }
+  },
+  "backend": {
+    "imageid": "ubuntu"
+  }
+}

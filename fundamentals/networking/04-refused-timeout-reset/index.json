@@ -1,0 +1,45 @@
+{
+  "title": "04: Can't Connect - Refused, Timed Out, or Reset?",
+  "description": "A client can't reach a service. Learn to tell connection refused, timeout and reset apart at the TCP level, what each one proves, and diagnose 4 real variants (bind address, firewall drop, active reset, stale DNS).",
+  "details": {
+    "intro": {
+      "text": "intro.md"
+    },
+    "steps": [
+      {
+        "title": "Case 1: Listening, But Not Where Clients Look (Connection Refused)",
+        "text": "step1/text.md",
+        "background": "step1/background.sh",
+        "foreground": "step1/foreground.sh",
+        "verify": "step1/verify.sh"
+      },
+      {
+        "title": "Case 2: Silence on the Wire (Connection Timed Out)",
+        "text": "step2/text.md",
+        "background": "step2/background.sh",
+        "foreground": "step2/foreground.sh",
+        "verify": "step2/verify.sh"
+      },
+      {
+        "title": "Case 3: Accepted, Then Slammed Shut (Connection Reset)",
+        "text": "step3/text.md",
+        "background": "step3/background.sh",
+        "foreground": "step3/foreground.sh",
+        "verify": "step3/verify.sh"
+      },
+      {
+        "title": "Case 4: The Name That Points Elsewhere (Stale DNS Override)",
+        "text": "step4/text.md",
+        "background": "step4/background.sh",
+        "foreground": "step4/foreground.sh",
+        "verify": "step4/verify.sh"
+      }
+    ],
+    "finish": {
+      "text": "finish.md"
+    }
+  },
+  "backend": {
+    "imageid": "ubuntu"
+  }
+}

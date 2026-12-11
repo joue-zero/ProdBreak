@@ -1,0 +1,25 @@
+{
+  "items": [
+    {
+      "path": "linux"
+    },
+    {
+      "path": "networking"
+    },
+    {
+      "path": "http"
+    },
+    {
+      "path": "proxies"
+    },
+    {
+      "path": "containers"
+    },
+    {
+      "path": "deploys"
+    },
+    {
+      "path": "observability"
+    }
+  ]
+}

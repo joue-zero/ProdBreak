@@ -1,5 +1,6 @@
 {
   "items": [
-    { "path": "kubernetes" }
+    { "path": "kubernetes" },
+    { "path": "fundamentals" }
   ]
 }

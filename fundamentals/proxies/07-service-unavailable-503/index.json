@@ -1,0 +1,45 @@
+{
+  "title": "07: Service Unavailable - The Proxy With Nowhere to Send You",
+  "description": "Users get 503 Service Unavailable. Learn who decides to return a 503 (health checks, drained servers, maintenance mode, rate limits) and diagnose 4 real variants with HAProxy and nginx.",
+  "details": {
+    "intro": {
+      "text": "intro.md"
+    },
+    "steps": [
+      {
+        "title": "Case 1: The Failing Health Check (No Healthy Server)",
+        "text": "step1/text.md",
+        "background": "step1/background.sh",
+        "foreground": "step1/foreground.sh",
+        "verify": "step1/verify.sh"
+      },
+      {
+        "title": "Case 2: The Drained Server Nobody Restored (Maintenance State)",
+        "text": "step2/text.md",
+        "background": "step2/background.sh",
+        "foreground": "step2/foreground.sh",
+        "verify": "step2/verify.sh"
+      },
+      {
+        "title": "Case 3: The Flag That Stayed (Deliberate Maintenance Mode)",
+        "text": "step3/text.md",
+        "background": "step3/background.sh",
+        "foreground": "step3/foreground.sh",
+        "verify": "step3/verify.sh"
+      },
+      {
+        "title": "Case 4: The Polite Bouncer (Rate Limiting Returns 503)",
+        "text": "step4/text.md",
+        "background": "step4/background.sh",
+        "foreground": "step4/foreground.sh",
+        "verify": "step4/verify.sh"
+      }
+    ],
+    "finish": {
+      "text": "finish.md"
+    }
+  },
+  "backend": {
+    "imageid": "ubuntu"
+  }
+}
