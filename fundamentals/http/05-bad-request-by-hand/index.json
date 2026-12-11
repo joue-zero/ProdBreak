@@ -1,0 +1,45 @@
+{
+  "title": "05: Bad Request - Speaking HTTP by Hand",
+  "description": "A server answers 400 Bad Request, or a request just hangs. Learn what HTTP actually looks like on the wire by crafting requests by hand, and debug 4 real variants: missing Host header, HTTP to a TLS port, an oversized cookie, and a wrong Content-Length.",
+  "details": {
+    "intro": {
+      "text": "intro.md"
+    },
+    "steps": [
+      {
+        "title": "Case 1: The Hand-Rolled Client (Missing Host Header)",
+        "text": "step1/text.md",
+        "background": "step1/background.sh",
+        "foreground": "step1/foreground.sh",
+        "verify": "step1/verify.sh"
+      },
+      {
+        "title": "Case 2: The Right Server, the Wrong Language (HTTP to a TLS Port)",
+        "text": "step2/text.md",
+        "background": "step2/background.sh",
+        "foreground": "step2/foreground.sh",
+        "verify": "step2/verify.sh"
+      },
+      {
+        "title": "Case 3: The Cookie That Grew (Header Too Large)",
+        "text": "step3/text.md",
+        "background": "step3/background.sh",
+        "foreground": "step3/foreground.sh",
+        "verify": "step3/verify.sh"
+      },
+      {
+        "title": "Case 4: The Promise That Wasn't Kept (Wrong Content-Length)",
+        "text": "step4/text.md",
+        "background": "step4/background.sh",
+        "foreground": "step4/foreground.sh",
+        "verify": "step4/verify.sh"
+      }
+    ],
+    "finish": {
+      "text": "finish.md"
+    }
+  },
+  "backend": {
+    "imageid": "ubuntu"
+  }
+}

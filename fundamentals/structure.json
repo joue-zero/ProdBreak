@@ -1,6 +1,7 @@
 {
   "items": [
     { "path": "networking" },
+    { "path": "http" },
     { "path": "proxies" }
   ]
 }

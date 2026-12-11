@@ -16,8 +16,11 @@ pb_install() {
 
 pb_reset() {
   pkill -f /opt/prodbreak >/dev/null 2>&1 || true
+  pkill -x nginx >/dev/null 2>&1 || true      # workers can outlive a killed master and keep the port
+  pkill -x haproxy >/dev/null 2>&1 || true
   sleep 1
   pkill -9 -f /opt/prodbreak >/dev/null 2>&1 || true
+  pkill -9 -x nginx >/dev/null 2>&1 || true
   mkdir -p $PB
   find $PB -mindepth 1 -delete 2>/dev/null || true
   mkdir -p $PB/logs
