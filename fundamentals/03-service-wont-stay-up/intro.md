@@ -1,5 +1,7 @@
 # Lab 03: The Service That Won't Start or Won't Stay Up
 
+> 🎬 **Prefer to watch first?** Video walkthrough of this lab: [English](https://youtu.be/-grUAmqwjGE) · [بالعربي (Arabic audio)](https://youtu.be/lLPGslzVRWM)
+
 ### The Interview Prompt
 > *"A service on a Linux box keeps crashing, or won't start at all. Walk me through how you investigate."*
 

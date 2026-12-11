@@ -17,3 +17,5 @@ Four services that were "down", four different layers:
 > *"I start with whether it's running and, if it died, how: the exit code tells me a lot before I read logs. 126 is a permission problem, 127 is a missing interpreter or binary, 128-plus-N is a signal, and 137 means SIGKILL, often the OOM killer. If it's running but broken I look at its limits and what it holds open in `/proc`: file descriptors, ports, deleted-but-open files. A port conflict shows up in `ss -ltnp`, descriptor exhaustion in `/proc/PID/limits`, and when `df` says full but `du` says empty I look for deleted files that a process still has open with `lsof +L1`."*
 
 Full interview breakdown and follow-up traps: see this lab's `README.md` in the repository.
+
+🎬 **Video walkthrough of this lab:** [English](https://youtu.be/-grUAmqwjGE) · [Arabic audio](https://youtu.be/lLPGslzVRWM)
