@@ -2,6 +2,7 @@
   "items": [
     { "path": "06-bad-gateway-502" },
     { "path": "07-service-unavailable-503" },
-    { "path": "08-gateway-timeout-504" }
+    { "path": "08-gateway-timeout-504" },
+    { "path": "09-internal-server-error-500" }
   ]
 }

@@ -1,0 +1,45 @@
+{
+  "title": "09: Internal Server Error - When the App Itself Says No",
+  "description": "Users get 500 Internal Server Error while the proxy, network and process are fine. Learn to read the app's own error, and trace 4 real causes: a config typo, a moved dependency, a permissions failure, and a code/schema mismatch.",
+  "details": {
+    "intro": {
+      "text": "intro.md"
+    },
+    "steps": [
+      {
+        "title": "Case 1: The Renamed Variable (Configuration)",
+        "text": "step1/text.md",
+        "background": "step1/background.sh",
+        "foreground": "step1/foreground.sh",
+        "verify": "step1/verify.sh"
+      },
+      {
+        "title": "Case 2: The Moved Database (A Dependency Changed)",
+        "text": "step2/text.md",
+        "background": "step2/background.sh",
+        "foreground": "step2/foreground.sh",
+        "verify": "step2/verify.sh"
+      },
+      {
+        "title": "Case 3: Works as Root, Fails as the Service (Permissions)",
+        "text": "step3/text.md",
+        "background": "step3/background.sh",
+        "foreground": "step3/foreground.sh",
+        "verify": "step3/verify.sh"
+      },
+      {
+        "title": "Case 4: Code Ahead of the Schema (Data / Migration Mismatch)",
+        "text": "step4/text.md",
+        "background": "step4/background.sh",
+        "foreground": "step4/foreground.sh",
+        "verify": "step4/verify.sh"
+      }
+    ],
+    "finish": {
+      "text": "finish.md"
+    }
+  },
+  "backend": {
+    "imageid": "ubuntu"
+  }
+}
