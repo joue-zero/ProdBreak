@@ -1,0 +1,45 @@
+{
+  "title": "11: The Deploy That Dropped Users (Zero-Downtime Deploys)",
+  "description": "A deploy 'succeeded' but users saw errors while it ran. Learn in-flight requests, graceful shutdown, readiness, signal handling through wrapper scripts and graceful proxy reloads, with 4 real blue/green failures.",
+  "details": {
+    "intro": {
+      "text": "intro.md"
+    },
+    "steps": [
+      {
+        "title": "Case 1: In-Flight Orders Vanish at Deploy Time (SIGKILL)",
+        "text": "step1/text.md",
+        "background": "step1/background.sh",
+        "foreground": "step1/foreground.sh",
+        "verify": "step1/verify.sh"
+      },
+      {
+        "title": "Case 2: The Old Copy That Wouldn't Die (Wrapper Swallows SIGTERM)",
+        "text": "step2/text.md",
+        "background": "step2/background.sh",
+        "foreground": "step2/foreground.sh",
+        "verify": "step2/verify.sh"
+      },
+      {
+        "title": "Case 3: A Burst of 502s Right After Every Deploy (Not Ready Yet)",
+        "text": "step3/text.md",
+        "background": "step3/background.sh",
+        "foreground": "step3/foreground.sh",
+        "verify": "step3/verify.sh"
+      },
+      {
+        "title": "Case 4: The Proxy Drops Them Itself (Restart vs Reload)",
+        "text": "step4/text.md",
+        "background": "step4/background.sh",
+        "foreground": "step4/foreground.sh",
+        "verify": "step4/verify.sh"
+      }
+    ],
+    "finish": {
+      "text": "finish.md"
+    }
+  },
+  "backend": {
+    "imageid": "ubuntu"
+  }
+}

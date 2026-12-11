@@ -1,8 +1,19 @@
 {
   "items": [
-    { "path": "linux" },
-    { "path": "networking" },
-    { "path": "http" },
-    { "path": "proxies" }
+    {
+      "path": "linux"
+    },
+    {
+      "path": "networking"
+    },
+    {
+      "path": "http"
+    },
+    {
+      "path": "proxies"
+    },
+    {
+      "path": "deploys"
+    }
   ]
 }
