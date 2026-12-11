@@ -1,0 +1,45 @@
+{
+  "title": "06: Bad Gateway - The Proxy That Got a Bad Answer",
+  "description": "Users get 502 Bad Gateway while nginx is up and the app process is running. Learn the 3 ways the proxy-to-app connection breaks (refused, invalid, dropped) and diagnose 4 real variants.",
+  "details": {
+    "intro": {
+      "text": "intro.md"
+    },
+    "steps": [
+      {
+        "title": "Case 1: The Wrong Door (Connection Refused)",
+        "text": "step1/text.md",
+        "background": "step1/background.sh",
+        "foreground": "step1/foreground.sh",
+        "verify": "step1/verify.sh"
+      },
+      {
+        "title": "Case 2: The Wrong Language (HTTP to a TLS Port)",
+        "text": "step2/text.md",
+        "background": "step2/background.sh",
+        "foreground": "step2/foreground.sh",
+        "verify": "step2/verify.sh"
+      },
+      {
+        "title": "Case 3: The Crashing Handler (Dropped Mid-Request)",
+        "text": "step3/text.md",
+        "background": "step3/background.sh",
+        "foreground": "step3/foreground.sh",
+        "verify": "step3/verify.sh"
+      },
+      {
+        "title": "Case 4: The Stale Connection (Keep-Alive Timeout Mismatch)",
+        "text": "step4/text.md",
+        "background": "step4/background.sh",
+        "foreground": "step4/foreground.sh",
+        "verify": "step4/verify.sh"
+      }
+    ],
+    "finish": {
+      "text": "finish.md"
+    }
+  },
+  "backend": {
+    "imageid": "ubuntu"
+  }
+}

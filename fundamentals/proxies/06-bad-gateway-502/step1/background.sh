@@ -1,0 +1,77 @@
+#!/bin/bash
+# ---- ProdBreak shared helpers (every step script is self-contained) ----
+export DEBIAN_FRONTEND=noninteractive
+PB=/opt/prodbreak
+
+pb_install() {
+  for p in "$@"; do
+    dpkg -s "$p" >/dev/null 2>&1 && continue
+    if [ -z "${PB_APT_UPDATED:-}" ]; then apt-get update -qq >/dev/null 2>&1; PB_APT_UPDATED=1; fi
+    apt-get install -y -qq "$p" >/dev/null 2>&1
+  done
+  # distro packages auto-start a default instance on :80; the labs run their own instances instead
+  systemctl stop nginx haproxy >/dev/null 2>&1 || true
+  systemctl disable nginx haproxy >/dev/null 2>&1 || true
+}
+
+pb_reset() {
+  pkill -f /opt/prodbreak >/dev/null 2>&1 || true
+  sleep 1
+  pkill -9 -f /opt/prodbreak >/dev/null 2>&1 || true
+  mkdir -p $PB
+  find $PB -mindepth 1 -delete 2>/dev/null || true
+  mkdir -p $PB/logs
+}
+
+pb_wait_port() { # pb_wait_port <port> [seconds]
+  for _ in $(seq 1 "${2:-30}"); do
+    (exec 3<>/dev/tcp/127.0.0.1/"$1") 2>/dev/null && return 0
+    sleep 1
+  done
+  echo "port $1 never opened" >&2
+  return 1
+}
+# ------------------------------------------------------------------------
+
+# Case 1: The Wrong Door (Connection Refused)
+pb_install nginx
+pb_reset
+
+cat > $PB/app.py <<'EOF'
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+class H(BaseHTTPRequestHandler):
+    def do_GET(self):
+        body = b"orders-api: 200 OK\n"
+        self.send_response(200)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+    def log_message(self, fmt, *a):
+        print("app:", fmt % a, flush=True)
+
+print("app: listening on 127.0.0.1:3000", flush=True)
+ThreadingHTTPServer(("127.0.0.1", 3000), H).serve_forever()
+EOF
+
+cat > $PB/nginx.conf <<'EOF'
+worker_processes 1;
+pid /opt/prodbreak/nginx.pid;
+error_log /opt/prodbreak/logs/nginx-error.log warn;
+events {}
+http {
+  access_log /opt/prodbreak/logs/nginx-access.log;
+  server {
+    listen 8080;
+    location / { proxy_pass http://127.0.0.1:3001; }
+  }
+}
+EOF
+
+setsid nohup python3 $PB/app.py > $PB/logs/app.log 2>&1 &
+pb_wait_port 3000
+nginx -c $PB/nginx.conf
+pb_wait_port 8080
+cd /opt/prodbreak
+
+touch /tmp/pb-ready-step1
