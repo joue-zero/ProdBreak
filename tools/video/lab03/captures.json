@@ -1,0 +1,106 @@
+[
+ [
+  {
+   "show": "tail -n 3 logs/supervisor.log",
+   "out": "16:09:20 supervisor: orders exited with code 127, restarting in 2s\n16:09:22 supervisor: starting orders\n16:09:22 supervisor: orders exited with code 127, restarting in 2s"
+  },
+  {
+   "show": "tail -n 2 logs/orders.log",
+   "out": "/opt/prodbreak/bin/supervise.sh: line 5: /opt/prodbreak/bin/start.sh: cannot execute: required file not found\n/opt/prodbreak/bin/supervise.sh: line 5: /opt/prodbreak/bin/start.sh: cannot execute: required file not found"
+  },
+  {
+   "show": "cat -A bin/start.sh | head -n 3",
+   "out": "#!/bin/bash^M$\n# start the orders service^M$\nexec python3 /opt/prodbreak/app.py^M$"
+  },
+  {
+   "show": "file bin/start.sh",
+   "out": "bin/start.sh: Bourne-Again shell script, ASCII text executable, with CRLF line terminators"
+  },
+  {
+   "show": "sed -i 's/\\r$//' bin/start.sh && sleep 4 && curl -s localhost:8080/",
+   "out": "orders-api: 200 OK (v2)"
+  }
+ ],
+ [
+  {
+   "show": "tail -n 2 logs/supervisor.log",
+   "out": "16:09:35 supervisor: starting orders\n16:09:35 supervisor: orders exited with code 1, restarting in 2s"
+  },
+  {
+   "show": "tail -n 3 logs/orders.log",
+   "out": "    self.socket.bind(self.server_address)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^\nOSError: [Errno 98] Address already in use"
+  },
+  {
+   "show": "curl -s localhost:8080/",
+   "out": "orders-api: v1 (old release, should have been stopped)"
+  },
+  {
+   "show": "ss -ltnp 'sport = :8080'",
+   "out": "State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess\nLISTEN 0      5            0.0.0.0:8080      0.0.0.0:*    users:((\"python3\",pid=638,fd=3))"
+  },
+  {
+   "show": "ps -fp $(ss -ltnp 'sport = :8080' | grep -o 'pid=[0-9]*' | head -n1 | cut -d= -f2)",
+   "out": "UID        PID  PPID  C STIME TTY          TIME CMD\nroot       638     1  0 16:09 ?        00:00:00 python3 /opt/prodbreak/old/orders-v1.py"
+  },
+  {
+   "show": "kill $(ss -ltnp 'sport = :8080' | grep -o 'pid=[0-9]*' | head -n1 | cut -d= -f2) && sleep 4 && curl -s localhost:8080/",
+   "out": "orders-api: 200 OK (v2)"
+  }
+ ],
+ [
+  {
+   "show": "seq 100 | xargs -P100 -I{} curl -s -o /dev/null -m 5 -w '%{http_code}\\n' localhost:8080/ | sort | uniq -c",
+   "out": "     28 000\n     72 200"
+  },
+  {
+   "show": "tail -n 2 logs/orders.log",
+   "out": "orders: accept failed: [Errno 24] Too many open files\norders: accept failed: [Errno 24] Too many open files"
+  },
+  {
+   "show": "grep 'open files' /proc/$(pgrep -f /opt/prodbreak/app.py | head -n1)/limits",
+   "out": "Max open files            40                   40                   files     "
+  },
+  {
+   "show": "ls /proc/$(pgrep -f /opt/prodbreak/app.py | head -n1)/fd | wc -l",
+   "out": "32"
+  },
+  {
+   "show": "grep ulimit bin/start.sh",
+   "out": "ulimit -n 40"
+  },
+  {
+   "show": "sed -i 's/^ulimit -n .*/ulimit -n 4096/' bin/start.sh && pkill -f /opt/prodbreak/app.py && sleep 4 && grep 'open files' /proc/$(pgrep -f /opt/prodbreak/app.py | head -n1)/limits",
+   "out": "Max open files            4096                 4096                 files     "
+  },
+  {
+   "show": "seq 100 | xargs -P100 -I{} curl -s -o /dev/null -m 5 -w '%{http_code}\\n' localhost:8080/ | sort | uniq -c",
+   "out": "    100 200"
+  }
+ ],
+ [
+  {
+   "show": "curl -s localhost:8080/",
+   "out": "orders-api: 500 cannot record order: [Errno 28] No space left on device"
+  },
+  {
+   "show": "df -h data | tail -n 1",
+   "out": "tmpfs           8.0M  8.0M     0 100% /opt/prodbreak/data"
+  },
+  {
+   "show": "du -sh data",
+   "out": "0\tdata"
+  },
+  {
+   "show": "lsof +L1 | grep -E 'COMMAND|prodbreak'",
+   "out": "COMMAND    PID     USER   FD   TYPE DEVICE SIZE/OFF NLINK NODE NAME\npython3   1180     root    3w   REG   0,44  8388608     0    3 /opt/prodbreak/data/trace.log (deleted)\nlsof: no pwd entry for UID 64321\nlsof: no pwd entry for UID 64321"
+  },
+  {
+   "show": "kill $(pgrep -f bin/tracer.py) && sleep 1 && df -h data | tail -n 1",
+   "out": "tmpfs           8.0M     0  8.0M   0% /opt/prodbreak/data"
+  },
+  {
+   "show": "curl -s localhost:8080/",
+   "out": "orders-api: 200 OK (v2)"
+  }
+ ]
+]
