@@ -1,5 +1,6 @@
 {
   "items": [
-    { "path": "06-bad-gateway-502" }
+    { "path": "06-bad-gateway-502" },
+    { "path": "07-service-unavailable-503" }
   ]
 }
