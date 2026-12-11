@@ -1,5 +1,7 @@
 # Lab 04: Can't Connect - Refused, Timed Out, or Reset?
 
+> 🎬 **Prefer to watch first?** Video walkthrough of this lab: [Watch on YouTube](https://youtu.be/HG_c4fb57Wg) (English, with an Arabic audio track you can pick in the player settings)
+
 ### The Interview Prompt
 > *"A client can't connect to a service. How do you tell 'connection refused' from 'connection timed out' from 'connection reset', and what does each one tell you?"*
 

@@ -16,3 +16,5 @@ Four failures that all read "can't connect", and four different layers:
 > *"I use the failure mode as the first clue. Refused is instant and means the host answered but nothing is listening there, so I check the service, the port, and the bind address with `ss -ltnp`. A timeout is silence, so packets are being dropped or the address is wrong: firewall, security group, routing. A reset means a connection was accepted and then killed, so I read the server's logs for an allowlist, a crash, or a TLS or ACL rule. I test from the client's vantage point and from the server itself, and I always check what the name resolves to before blaming the connection."*
 
 Full interview breakdown and follow-up traps: see this lab's `README.md` in the repository.
+
+🎬 **Video walkthrough of this lab:** [Watch on YouTube](https://youtu.be/HG_c4fb57Wg) (English, with an Arabic audio track)
