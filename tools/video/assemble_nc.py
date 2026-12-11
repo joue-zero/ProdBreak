@@ -3,7 +3,7 @@
 import json, os, subprocess, sys
 import numpy as np, soundfile as sf
 os.environ["NOCAP"] = "1"
-sys.path.insert(0, "/home/claude/video")
+import os as _o; sys.path.insert(0, _o.environ.get("LABDIR", "/home/claude/video/lab03")); sys.path.insert(0, "/home/claude/video")
 import render as R
 from script import BEATS
 OUT = "/tmp/vid_nc"; FPS = 30; SR = 24000

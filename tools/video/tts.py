@@ -1,6 +1,6 @@
 import json, os, sys
 import soundfile as sf
-sys.path.insert(0, "/home/claude/video")
+import os as _o; sys.path.insert(0, _o.environ.get("LABDIR", "/home/claude/video/lab03")); sys.path.insert(0, "/home/claude/video")
 from script import BEATS
 shard, nshards = int(sys.argv[1]), int(sys.argv[2])
 os.makedirs("/tmp/vid/audio", exist_ok=True)

@@ -1,0 +1,82 @@
+[
+ [
+  {
+   "show": "curl -s -m 3 -w 'localhost: %{http_code}\\n' -o /dev/null http://127.0.0.1:8080/",
+   "out": "localhost: 200"
+  },
+  {
+   "show": "curl -sS -m 5 -w '  [%{http_code} in %{time_total}s]\\n' http://192.0.2.2:8080/",
+   "out": "curl: (7) Failed to connect to 192.0.2.2 port 8080 after 0 ms: Couldn't connect to server\n  [000 in 0.000089s]"
+  },
+  {
+   "show": "ss -ltnp | grep 8080",
+   "out": "LISTEN 0      5          127.0.0.1:8080       0.0.0.0:*    users:((\"python3\",pid=777,fd=3))        "
+  },
+  {
+   "show": "cat app.conf",
+   "out": "# orders app settings\nBIND=127.0.0.1\nPORT=8080\nALLOW=0.0.0.0/0"
+  },
+  {
+   "show": "sed -i 's/^BIND=.*/BIND=0.0.0.0/' app.conf && ./restart-app.sh && sleep 2 && curl -s http://192.0.2.2:8080/",
+   "out": "app restarted\norders-api: 200 OK"
+  }
+ ],
+ [
+  {
+   "show": "curl -s -m 3 -w 'localhost: %{http_code}\\n' -o /dev/null http://127.0.0.1:8080/",
+   "out": "localhost: 200"
+  },
+  {
+   "show": "curl -sS -m 5 -w '  [%{http_code} in %{time_total}s]\\n' http://192.0.2.2:8080/",
+   "out": "curl: (28) Connection timed out after 5002 milliseconds\n  [000 in 5.002790s]"
+  },
+  {
+   "show": "iptables -S INPUT | grep -- '--dport 8080'",
+   "out": "-A INPUT -d 192.0.2.2/32 -p tcp -m tcp --dport 8080 -j DROP"
+  },
+  {
+   "show": "iptables -S INPUT | grep -- '--dport 8080' | sed 's/^-A/-D/' | while read -r r; do iptables $r; done; curl -s -w '  [%{time_total}s]\\n' http://192.0.2.2:8080/",
+   "out": "orders-api: 200 OK\n  [0.000803s]"
+  }
+ ],
+ [
+  {
+   "show": "curl -s -m 3 -w 'localhost: %{http_code}\\n' -o /dev/null http://127.0.0.1:8080/",
+   "out": "localhost: 200"
+  },
+  {
+   "show": "curl -sS -m 5 -w '  [%{http_code} in %{time_total}s]\\n' http://192.0.2.2:8080/",
+   "out": "curl: (56) Recv failure: Connection reset by peer\n  [000 in 0.000257s]"
+  },
+  {
+   "show": "tail -n 3 logs/app.log",
+   "out": "app: listening on 0.0.0.0:8080, allow=127.0.0.1/32\napp: \"GET / HTTP/1.1\" 200 -\napp: rejecting connection from 192.0.2.2 (not in ALLOW)"
+  },
+  {
+   "show": "grep ALLOW app.conf",
+   "out": "ALLOW=127.0.0.1/32"
+  },
+  {
+   "show": "sed -i \"s#^ALLOW=.*#ALLOW=127.0.0.1/32,192.0.2.2/32#\" app.conf && ./restart-app.sh && sleep 2 && curl -s http://192.0.2.2:8080/",
+   "out": "app restarted\norders-api: 200 OK"
+  }
+ ],
+ [
+  {
+   "show": "curl -sS -m 5 http://orders.internal:8080/",
+   "out": "curl: (7) Failed to connect to orders.internal port 8080 after 0 ms: Couldn't connect to server"
+  },
+  {
+   "show": "getent hosts orders.internal",
+   "out": "127.0.0.2       orders.internal"
+  },
+  {
+   "show": "grep orders.internal /etc/hosts",
+   "out": "127.0.0.2 orders.internal   # added during the old migration, never removed"
+  },
+  {
+   "show": "sed -i 's/^127.0.0.2 orders.internal/127.0.0.1 orders.internal/' /etc/hosts && getent hosts orders.internal && curl -s http://orders.internal:8080/",
+   "out": "127.0.0.1       orders.internal\norders-api: 200 OK"
+  }
+ ]
+]

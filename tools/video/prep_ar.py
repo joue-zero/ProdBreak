@@ -2,7 +2,7 @@
 """voice_ar/ (sentence wavs from Colab) -> /tmp/vid_ar/audio/bNN.wav + meta.json (per-sentence durations)."""
 import json, os, subprocess, sys
 import numpy as np, soundfile as sf
-sys.path.insert(0, "/home/claude/video")
+import os as _o; sys.path.insert(0, _o.environ.get("LABDIR", "/home/claude/video/lab03")); sys.path.insert(0, "/home/claude/video")
 from ar_script import AR
 SRC = sys.argv[1]; OUT = "/tmp/vid_ar/audio"; SR = 24000; GAP = 0.25
 os.makedirs(OUT, exist_ok=True); os.makedirs("/tmp/vid_ar/rs", exist_ok=True)
