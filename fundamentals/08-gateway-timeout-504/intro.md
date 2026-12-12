@@ -6,10 +6,7 @@
 ### Concept primer (2 minutes, read once)
 A 504 is the third member of the family, and the most misunderstood:
 
-```
- user ── A ──▶ PROXY ── B ──▶ APP ── C ──▶ DB / other services
-                  ⏱ stopwatch starts when the request is forwarded
-```
+![A 504 means a timer fired](https://raw.githubusercontent.com/joue-zero/ProdBreak/main/fundamentals/08-gateway-timeout-504/assets/stopwatch.png)
 
 - **502**: the proxy asked and got a *broken* answer.
 - **503**: the proxy had *nowhere* to send it.

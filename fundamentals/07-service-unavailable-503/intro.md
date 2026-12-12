@@ -6,14 +6,7 @@
 ### Concept primer (2 minutes, read once)
 A 502 is the proxy being *surprised* by the app. A **503 is a decision**: the proxy (or the app) is alive and has concluded *"I have no backend I'm willing to send this to right now."*
 
-```
-         ┌──────────────────┐
- user ──▶│  PROXY / LB      │──▶ app1   healthy? draining? overloaded?
-         │ "who can take    │──▶ app2
-         │  this request?"  │
-         └──────────────────┘
-   503 = "nobody can" (or "nobody may")
-```
+![A 503 is a decision made by the proxy](https://raw.githubusercontent.com/joue-zero/ProdBreak/main/fundamentals/07-service-unavailable-503/assets/decision.png)
 
 So the question is never *"is the proxy broken?"*. It is **who made the decision, and why?** The usual deciders:
 

@@ -6,12 +6,7 @@
 ### Concept primer (2 minutes, read once)
 Every other 5xx in this series was about the **path** to the app. A 500 is different:
 
-```
- user ──▶ PROXY ──▶ APP ──▶ DB / files / other services
-                     ▲
-                     └── the app WAS reached, ran its code, hit a problem,
-                         and returned a valid HTTP 500 itself
-```
+![A 500 comes from the app itself](https://raw.githubusercontent.com/joue-zero/ProdBreak/main/fundamentals/09-internal-server-error-500/assets/app-says-no.png)
 
 - The proxy did its job perfectly: it forwarded the request and relayed a *valid* reply. So the proxy's logs won't help much.
 - `500` is the app's catch-all for *"something I didn't expect went wrong while handling this request"*. The status code carries no detail by design (the user shouldn't see internals). **The detail is in the app's log**, usually as a stack trace.

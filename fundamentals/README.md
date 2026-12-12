@@ -4,6 +4,8 @@ The Kubernetes labs ask you to debug *"Pods are `1/1 Running`, but users get 504
 
 ## The ladder
 
+[**Start the course on Killercoda**](https://killercoda.com/joue-zero/course/fundamentals) · each lab also has its own link in the [root README](../README.md#labs).
+
 | # | Lab | Interview prompt | Failure variants you debug |
 | :-- | :-- | :-- | :-- |
 | 03 | [The Service That Won't Start or Won't Stay Up](03-service-wont-stay-up/README.md) | *"A service keeps crashing, or won't start. How do you investigate?"* | 1. CRLF start script (exit 127)<br>2. Port already in use (stale release)<br>3. Too many open files (`ulimit`)<br>4. Disk full but `du` empty (deleted-but-open file) |

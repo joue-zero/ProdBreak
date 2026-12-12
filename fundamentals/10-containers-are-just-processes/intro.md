@@ -6,14 +6,7 @@
 ### Concept primer (5 minutes, read once)
 There is no "container" object in the Linux kernel. A container is an **ordinary process** that the kernel has been told to *lie to* in three ways:
 
-```
-   ┌────────────────────────── one normal Linux process ──────────────────────────┐
-   │                                                                               │
-   │  NAMESPACES   what it can SEE        pid · net · mnt · uts · ipc · user      │
-   │  CGROUPS      how much it may USE    memory · cpu · pids · io                │
-   │  IMAGE        what filesystem it gets   a root dir, built from read-only layers│
-   └───────────────────────────────────────────────────────────────────────────────┘
-```
+![A container is one ordinary Linux process](https://raw.githubusercontent.com/joue-zero/ProdBreak/main/fundamentals/10-containers-are-just-processes/assets/container-anatomy.png)
 
 | What you see in `docker` / Kubernetes | What is really happening |
 |:--|:--|

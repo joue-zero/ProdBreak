@@ -8,25 +8,7 @@
 ### Concept primer (3 minutes, read once)
 Every 5xx lab so far started *after* a connection was made. This lab is about the moment before: **the TCP handshake**. How it fails is the most useful clue in all of networking, because each failure has a different cause:
 
-```
- Client                           Server host
-   │ ── SYN ─────────────────────▶ │   "can I connect to port 8080?"
-   │ ◀──────────────── SYN-ACK ─── │   "yes"            ← something is listening
-   │ ── ACK ─────────────────────▶ │   connected. HTTP can begin.
-
- REFUSED
-   │ ── SYN ─────────────────────▶ │
-   │ ◀──────────────────── RST ─── │   "no one is listening there"   ← host is UP, answered instantly
-
- TIMEOUT
-   │ ── SYN ─────────────────────▶ │
-   │ ── SYN (retry, 1s) ─────────▶ │
-   │ ── SYN (retry, 3s) ─────────▶ │   ...silence...                 ← dropped, wrong IP, or host down
-
- RESET (after connecting)
-   │ ◀══ connected ═══════════════▶ │
-   │ ◀──────────────────── RST ─── │   "go away"                     ← something actively killed it
-```
+![The TCP handshake and its three failure modes](https://raw.githubusercontent.com/joue-zero/ProdBreak/main/fundamentals/04-refused-timeout-reset/assets/handshake.png)
 
 | Symptom | Fast or slow? | What it proves | Who to look at |
 |:--|:--|:--|:--|

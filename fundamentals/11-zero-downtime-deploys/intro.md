@@ -6,16 +6,7 @@
 ### Concept primer (4 minutes, read once)
 Zero-downtime deploys are not magic: they are **three promises**, and breaking any one of them produces errors that appear *only while a deploy runs*.
 
-```
- users ─▶ nginx ─┬─▶ OLD version  (serving, with requests IN FLIGHT)
-                 └─▶ NEW version  (starting up...)
-
- The safe order:
-  1. START the new version beside the old one
-  2. WAIT until it is READY            ← promise 1: never send traffic to something that isn't listening yet
-  3. SWITCH traffic (graceful reload)  ← promise 2: the proxy itself must not drop connections while switching
-  4. DRAIN and stop the old version    ← promise 3: let in-flight requests finish before it dies
-```
+![The safe deploy order and the signal ladder](https://raw.githubusercontent.com/joue-zero/ProdBreak/main/fundamentals/11-zero-downtime-deploys/assets/safe-deploy.png)
 
 | Term | Meaning | Breaks when... |
 |:--|:--|:--|

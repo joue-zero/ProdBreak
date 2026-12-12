@@ -6,10 +6,7 @@
 ### Concept primer (2 minutes, read once)
 A reverse proxy (nginx, an ALB, an ingress, Cloudflare) splits every request into **two separate connections**:
 
-```
- user ──── A ────▶  PROXY  ──── B ────▶  APP
-      (works)      (alive)    (breaks)   "the upstream"
-```
+![A proxy makes two separate connections](https://raw.githubusercontent.com/joue-zero/ProdBreak/main/fundamentals/06-bad-gateway-502/assets/two-connections.png)
 
 - **Connection A** (user → proxy) is fine. You *got* a response, so the proxy itself is alive.
 - **Connection B** (proxy → app) is where a `502` is born. The proxy is telling you: *"I asked the app and what came back was unusable."*

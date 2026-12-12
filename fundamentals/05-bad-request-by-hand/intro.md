@@ -6,19 +6,9 @@
 ### Concept primer (3 minutes, read once)
 HTTP isn't magic: it's **plain text over a TCP connection**, parsed by a strict server. Everything a browser or `curl` hides is visible if you type it yourself:
 
-```
-GET /orders HTTP/1.1\r\n          ← request line: method, path, version
-Host: orders.example.com\r\n      ← headers, one per line  (HTTP/1.1 REQUIRES Host)
-User-Agent: demo/1.0\r\n
-Connection: close\r\n
-\r\n                              ← a BLANK LINE ends the headers. Without it, the server keeps waiting.
+![Anatomy of an HTTP request and response](https://raw.githubusercontent.com/joue-zero/ProdBreak/main/fundamentals/05-bad-request-by-hand/assets/http-anatomy.png)
 
-HTTP/1.1 200 OK\r\n               ← status line
-Content-Type: text/plain\r\n
-Content-Length: 19\r\n            ← how many body bytes follow (the server trusts this number)
-\r\n
-orders-api: 200 OK\n              ← body
-```
+*Every line of an HTTP message ends in `\r\n`, and a blank line ends the headers.*
 
 Three facts explain almost every "weird" HTTP failure:
 

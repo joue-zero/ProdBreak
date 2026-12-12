@@ -6,12 +6,7 @@
 ### Concept primer (5 minutes, read once)
 A spike is a *symptom*. Your job is to narrow it down until it points at a cause, by slicing the same data along different dimensions and seeing which slice **concentrates** the problem.
 
-```
-                      ┌─ WHICH route / endpoint?    ← one broken feature, or everything?
-   5xx spike  ───────▶├─ WHEN did it start?          ← line it up with a deploy, config push, cron, traffic surge
-   (a symptom)        ├─ WHICH instance / region?    ← one bad node hides inside a healthy average
-                      └─ HOW MUCH, really?           ← the rate depends on what you divide by
-```
+![Slicing a 5xx spike](https://raw.githubusercontent.com/joue-zero/ProdBreak/main/fundamentals/12-find-the-5xx-spike/assets/slicing.png)
 
 If errors are **spread evenly** across a dimension, that dimension isn't the cause. If they **pile up in one value** (one route, one minute, one host), you've found where to look next. That is the whole method.
 

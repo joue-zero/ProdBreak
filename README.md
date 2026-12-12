@@ -1,35 +1,52 @@
+<p align="center">
+  <img src="docs/banner.png" alt="ProdBreak: debug live production failures" width="900">
+</p>
+
+<p align="center">
+  <a href="https://killercoda.com/joue-zero/course/fundamentals"><b>Start the Fundamentals course</b></a> ·
+  <a href="https://killercoda.com/joue-zero/course/kubernetes"><b>Kubernetes labs</b></a> ·
+  <a href="https://killercoda.com/joue-zero/course">All courses on Killercoda</a>
+</p>
+
 # ProdBreak
-Stop memorizing textbook definitions. Start debugging live production failures.
 
-Most DevOps and SRE interviews don't ask "What is a Kubernetes Service?"—they hand you a broken system: "A deployment succeeded, yet users still hit the old version," or "Pods are 1/1 Running, yet users get 504 Gateway Timeout."
+**Stop memorizing textbook definitions. Start debugging live production failures.**
 
-ProdBreak bridges the gap between interview theory and hands-on production ownership. Every scenario in this repository starts with a real-world senior interview question, breaks down the structured incident-response mental model (triage → isolate → mitigate → root cause), and drops you into a live multi-node Killercoda environment injected with every major failure variant of that symptom—forcing you to diagnose, fix, and verify the cluster by hand just like an on-call production engineer.
+Most DevOps and SRE interviews don't ask "What is a Kubernetes Service?". They hand you a broken system: *"A deployment succeeded, yet users still hit the old version,"* or *"Pods are 1/1 Running, yet users get 504 Gateway Timeout."*
 
-## Labs by topic
+Every lab here starts with a real senior interview question, walks through the incident-response mental model (triage → isolate → mitigate → root cause), and drops you into a live environment on [Killercoda](https://killercoda.com) with real failure variants injected. You diagnose, fix and verify by hand, then click **Check** and a script tests the real behaviour.
 
-### Kubernetes (`kubernetes/`)
+Nothing to install: each lab opens in your browser.
 
-| Lab | Interview prompt | Failure variants you debug |
+## Where to start
+
+New to this? Take the **Fundamentals** course in order (03 → 12). It is one Ubuntu VM per lab, and it makes the Kubernetes labs much easier. Already comfortable with proxies and 5xx errors? Go straight to Kubernetes.
+
+## Labs
+
+### Fundamentals: Linux, TCP, HTTP, proxies, containers, deploys
+
+One Ubuntu VM per lab. Full ladder and the reasoning behind the order: [`fundamentals/README.md`](fundamentals/README.md).
+
+| Lab | Interview prompt | Open |
 | :-- | :-- | :-- |
-| [01: Ghost Deployment](kubernetes/01-ghost-deployment/README.md) | *"A deployment succeeded, but traffic still goes to the old version."* | 1. Service selector drift<br>2. Readiness stall (`maxUnavailable: 0` protecting v1)<br>3. Gateway traffic pinned to stable (`subPath` ConfigMap, no hot reload)<br>4. Stale node image cache (moving tag + `IfNotPresent`) |
-| [02: Healthy Pods, 504 Timeouts](kubernetes/02-healthy-pods-504/README.md) | *"Pods are `1/1 Running`, but users get 504s."* | 1. Gateway timeout shorter than the endpoint's real latency<br>2. Shallow `/healthz` hiding an egress `NetworkPolicy` blackhole<br>3. CFS CPU throttling under a tight CPU limit |
+| 03: The Service That Won't Start or Won't Stay Up | *"A service keeps crashing, or won't start. How do you investigate?"* | [Killercoda](https://killercoda.com/joue-zero/course/fundamentals/03-service-wont-stay-up) · [Notes](fundamentals/03-service-wont-stay-up/README.md) |
+| 04: Can't Connect: Refused, Timed Out, or Reset? | *"How do you tell refused from timed out from reset?"* | [Killercoda](https://killercoda.com/joue-zero/course/fundamentals/04-refused-timeout-reset) · [Notes](fundamentals/04-refused-timeout-reset/README.md) |
+| 05: HTTP by Hand: Why Is It a 400? | *"A client gets 400 Bad Request. How do you find out why?"* | [Killercoda](https://killercoda.com/joue-zero/course/fundamentals/05-bad-request-by-hand) · [Notes](fundamentals/05-bad-request-by-hand/README.md) |
+| 06: Bad Gateway (502) | *"Users get 502s. What does that mean and how do you debug it?"* | [Killercoda](https://killercoda.com/joue-zero/course/fundamentals/06-bad-gateway-502) · [Notes](fundamentals/06-bad-gateway-502/README.md) |
+| 07: Service Unavailable (503) | *"Users get 503s. Who is deciding to refuse them?"* | [Killercoda](https://killercoda.com/joue-zero/course/fundamentals/07-service-unavailable-503) · [Notes](fundamentals/07-service-unavailable-503/README.md) |
+| 08: Gateway Timeout (504) | *"Users get 504s. Whose stopwatch fired?"* | [Killercoda](https://killercoda.com/joue-zero/course/fundamentals/08-gateway-timeout-504) · [Notes](fundamentals/08-gateway-timeout-504/README.md) |
+| 09: Internal Server Error (500) | *"Users get 500s. Where do you look first?"* | [Killercoda](https://killercoda.com/joue-zero/course/fundamentals/09-internal-server-error-500) · [Notes](fundamentals/09-internal-server-error-500/README.md) |
+| 10: Containers Are Just Processes | *"What is a container, really? Why does it stop slowly, work inside but not outside, or lose data?"* | [Killercoda](https://killercoda.com/joue-zero/course/fundamentals/10-containers-are-just-processes) · [Notes](fundamentals/10-containers-are-just-processes/README.md) |
+| 11: The Deploy That Dropped Users | *"Deploys succeed but users see errors during the rollout."* | [Killercoda](https://killercoda.com/joue-zero/course/fundamentals/11-zero-downtime-deploys) · [Notes](fundamentals/11-zero-downtime-deploys/README.md) |
+| 12: Paged for a 5xx Spike | *"The 5xx rate is up. How do you find out why from logs?"* | [Killercoda](https://killercoda.com/joue-zero/course/fundamentals/12-find-the-5xx-spike) · [Notes](fundamentals/12-find-the-5xx-spike/README.md) |
 
-### Fundamentals (`fundamentals/`)
+### Kubernetes: a 2-node kubeadm cluster per lab
 
-Ten ground-up labs on a single Ubuntu VM: Linux processes, TCP, HTTP, proxies (502/503/504/500), containers, zero-downtime deploys and log investigation. They make the Kubernetes labs easier. See [`fundamentals/README.md`](fundamentals/README.md) for the full ladder and the recommended order.
-
-| Lab | Interview prompt |
-| :-- | :-- |
-| [03: The Service That Won't Start or Won't Stay Up](fundamentals/03-service-wont-stay-up/README.md) | *"A service keeps crashing, or won't start. How do you investigate?"* |
-| [04: Can't Connect: Refused, Timed Out, or Reset?](fundamentals/04-refused-timeout-reset/README.md) | *"How do you tell refused from timed out from reset?"* |
-| [05: HTTP by Hand: Why Is It a 400?](fundamentals/05-bad-request-by-hand/README.md) | *"A client gets 400 Bad Request. How do you find out why?"* |
-| [06: Bad Gateway (502)](fundamentals/06-bad-gateway-502/README.md) | *"Users get 502s. What does that mean and how do you debug it?"* |
-| [07: Service Unavailable (503)](fundamentals/07-service-unavailable-503/README.md) | *"Users get 503s. Who is deciding to refuse them?"* |
-| [08: Gateway Timeout (504)](fundamentals/08-gateway-timeout-504/README.md) | *"Users get 504s. Whose stopwatch fired?"* |
-| [09: Internal Server Error (500)](fundamentals/09-internal-server-error-500/README.md) | *"Users get 500s. Where do you look first?"* |
-| [10: Containers Are Just Processes](fundamentals/10-containers-are-just-processes/README.md) | *"What is a container, really? Why does it stop slowly, work inside but not outside, or lose data?"* |
-| [11: The Deploy That Dropped Users](fundamentals/11-zero-downtime-deploys/README.md) | *"Deploys succeed but users see errors during the rollout."* |
-| [12: Paged for a 5xx Spike](fundamentals/12-find-the-5xx-spike/README.md) | *"The 5xx rate is up. How do you find out why from logs?"* |
+| Lab | Interview prompt | Failure variants you debug | Open |
+| :-- | :-- | :-- | :-- |
+| 01: Ghost Deployment | *"A deployment succeeded, but traffic still goes to the old version."* | 1. Service selector drift<br>2. Readiness stall (`maxUnavailable: 0` protecting v1)<br>3. Gateway traffic pinned to stable (`subPath` ConfigMap, no hot reload)<br>4. Stale node image cache (moving tag + `IfNotPresent`) | [Killercoda](https://killercoda.com/joue-zero/course/kubernetes/01-ghost-deployment) · [Notes](kubernetes/01-ghost-deployment/README.md) |
+| 02: Healthy Pods, 504 Timeouts | *"Pods are `1/1 Running`, but users get 504s."* | 1. Gateway timeout shorter than the endpoint's real latency<br>2. Shallow `/healthz` hiding an egress `NetworkPolicy` blackhole<br>3. CFS CPU throttling under a tight CPU limit | [Killercoda](https://killercoda.com/joue-zero/course/kubernetes/02-healthy-pods-504) · [Notes](kubernetes/02-healthy-pods-504/README.md) |
 
 Each lab folder has a `README.md` with the interview breakdown (60-second answer, investigation order, follow-up traps) and a Killercoda scenario with hints, solutions and automated checks.
 

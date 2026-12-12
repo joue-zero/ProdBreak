@@ -1,9 +1,8 @@
 ### Incident Ticket #803
 `http://localhost:8080/export` returns `504 Gateway Time-out` after about 3 seconds. The platform team swears *"the edge proxy's timeout is a generous 60s, so it can't be us."* There are two nginx layers in front of the app:
 
-```
-user ──▶ edge (nginx :8080) ──▶ gateway (nginx :8081) ──▶ app (:3000)
-```
+![Two nginx layers: edge, gateway and app with their timeouts](https://raw.githubusercontent.com/joue-zero/ProdBreak/main/fundamentals/08-gateway-timeout-504/assets/two-layers.png)
+
 The export is legitimately slow (about 5 seconds).
 
 **Goal:** make `curl -s http://localhost:8080/export` return `export-ready`. Find out **which layer actually produced the 504** before you change anything. Each proxy has its own config under `/opt/prodbreak/` and its own logs.

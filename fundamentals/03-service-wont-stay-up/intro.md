@@ -8,14 +8,7 @@
 ### Concept primer (4 minutes, read once)
 Before proxies, 502s or Kubernetes, there is a process on a machine. Almost every "the service is down" story is one of four things: **it can't be launched, it can't get a resource it needs, it ran out of a resource, or something else is holding the resource.** The skill is asking, in order, the questions that separate them.
 
-```
-        ┌─────────────────────────────────────────────────────────┐
-        │ 1. Is it running?          ps / pgrep / ss -ltnp        │
-        │ 2. If not: how did it die? exit code + the log          │
-        │ 3. If yes but broken:      what limits / resources?     │
-        │ 4. What does it hold?      files, ports, memory         │
-        └─────────────────────────────────────────────────────────┘
-```
+![The four questions, in order](https://raw.githubusercontent.com/joue-zero/ProdBreak/main/fundamentals/03-service-wont-stay-up/assets/ladder.png)
 
 **Exit codes are a free diagnosis.** The number a process exits with says *how* it died before you read a single log line:
 
