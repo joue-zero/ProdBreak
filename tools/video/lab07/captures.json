@@ -1,0 +1,86 @@
+[
+ [
+  {
+   "show": "curl -si http://localhost:8080/ | head -n 1",
+   "out": "HTTP/1.1 503 Service Unavailable"
+  },
+  {
+   "show": "grep -i 'is DOWN' logs/haproxy.log | tail -n 1 | cut -c1-200",
+   "out": "Server orders/app1 is DOWN, reason: Layer7 wrong status, code: 404, info: \"Not Found\", check duration: 2ms. 0 active and 0 backup servers left. 0 sessions active, 0 requeued, 0 remaining in queue."
+  },
+  {
+   "show": "grep httpchk haproxy.cfg",
+   "out": "  option httpchk GET /healthz"
+  },
+  {
+   "show": "curl -s -o /dev/null -w '/healthz -> %{http_code}\\n' localhost:3000/healthz; curl -s -o /dev/null -w '/health -> %{http_code}\\n' localhost:3000/health",
+   "out": "/healthz -> 404\n/health -> 200"
+  },
+  {
+   "show": "sed -i 's#httpchk GET /healthz#httpchk GET /health#' haproxy.cfg && ./restart-haproxy.sh && sleep 3 && curl -s http://localhost:8080/",
+   "out": "Configuration file is valid\nhaproxy restarted\norders-api: 200 OK"
+  }
+ ],
+ [
+  {
+   "show": "curl -si http://localhost:8080/ | head -n 1",
+   "out": "HTTP/1.1 503 Service Unavailable"
+  },
+  {
+   "show": "curl -s localhost:3000/health",
+   "out": "ok"
+  },
+  {
+   "show": "tail -n 4 deploy.log | cut -c1-120",
+   "out": "2026-12-11T09:02:11Z haproxy: orders/app1 -> drain\n2026-12-11T09:02:12Z haproxy: orders/app1 -> maint\n2026-12-11T09:02:13Z run-migrations.sh: ERROR relation \"orders_v142\" already exists\n2026-12-11T09:02:13Z deploy aborted (exit 1)"
+  },
+  {
+   "show": "echo 'show servers state' | socat stdio /opt/prodbreak/haproxy.sock | awk 'NR>2 && NF>6 {print $4, \"srv_admin_state=\" $7}'",
+   "out": "app1 srv_admin_state=1"
+  },
+  {
+   "show": "echo 'set server orders/app1 state ready' | socat stdio /opt/prodbreak/haproxy.sock; sleep 2; curl -s http://localhost:8080/",
+   "out": "orders-api: 200 OK"
+  }
+ ],
+ [
+  {
+   "show": "curl -si http://localhost:8080/ | head -n 1",
+   "out": "HTTP/1.1 503 Service Temporarily Unavailable"
+  },
+  {
+   "show": "wc -c logs/nginx-error.log",
+   "out": "0 logs/nginx-error.log"
+  },
+  {
+   "show": "nginx -T -c $PWD/nginx.conf | grep -n -B1 -A1 503",
+   "out": "11-      if (-f /opt/prodbreak/maintenance.flag) {\n12:        return 503 \"Down for maintenance\\n\";\n13-      }"
+  },
+  {
+   "show": "ls maintenance.flag deploy.sh",
+   "out": "deploy.sh\nmaintenance.flag"
+  },
+  {
+   "show": "rm maintenance.flag && curl -s http://localhost:8080/",
+   "out": "orders-api: 200 OK"
+  }
+ ],
+ [
+  {
+   "show": "seq 20 | xargs -P 20 -I{} curl -s -o /dev/null -w '%{http_code}\\n' http://localhost:8080/ | sort | uniq -c",
+   "out": "      1 200\n     19 503"
+  },
+  {
+   "show": "tail -n 1 logs/nginx-error.log | cut -c1-200",
+   "out": "2026/12/13 15:35:10 [error] 3169#3169: *22 limiting requests, excess: 0.866 by zone \"api\", client: 127.0.0.1, server: , request: \"GET / HTTP/1.1\", host: \"localhost:8080\""
+  },
+  {
+   "show": "grep -n limit_req nginx.conf",
+   "out": "7:  limit_req_zone $binary_remote_addr zone=api:10m rate=2r/s;\n11:      limit_req zone=api;"
+  },
+  {
+   "show": "sed -i 's/limit_req zone=api;/limit_req zone=api burst=30 nodelay;\\n      limit_req_status 429;/' nginx.conf && nginx -s reload; seq 20 | xargs -P 20 -I{} curl -s -o /dev/null -w '%{http_code}\\n' http://localhost:8080/ | sort | uniq -c",
+   "out": "     20 200"
+  }
+ ]
+]
