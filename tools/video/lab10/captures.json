@@ -1,0 +1,86 @@
+[
+ [
+  {
+   "show": "bin/run-c1.sh; grep NSpid /proc/$(cat run/c1.pid)/status",
+   "out": "c1 started: host pid 8528 (pid 1 inside the container)\nNSpid:\t8528\t1"
+  },
+  {
+   "show": "bin/stop-c1.sh; grep -v unshare: logs/c1.log | tail -n 2",
+   "out": "c1 ignored SIGTERM for 5s: sending SIGKILL (this is what 'docker stop' does after its timeout)\norders-worker: processed a batch\norders-worker: processed a batch"
+  },
+  {
+   "show": "cat c1/entrypoint.sh",
+   "out": "#!/bin/bash\necho \"orders-worker: started as pid $$\"\nwhile true; do\n  echo \"orders-worker: processed a batch\"\n  sleep 1\ndone"
+  },
+  {
+   "show": "sed -i '2a trap \"echo orders-worker: clean exit; exit 0\" TERM' c1/entrypoint.sh; bin/run-c1.sh; bin/stop-c1.sh; tail -n 3 logs/c1.log",
+   "out": "c1 started: host pid 8585 (pid 1 inside the container)\nc1 stopped gracefully in 1.0s after SIGTERM\norders-worker: started as pid 1\norders-worker: processed a batch\norders-worker: clean exit"
+  }
+ ],
+ [
+  {
+   "show": "bin/run-c2.sh",
+   "out": "chroot: failed to run command \u2018/app/server\u2019: No such file or directory"
+  },
+  {
+   "show": "ls -l c2/rootfs/app/server; file c2/rootfs/app/server | cut -c1-150",
+   "out": "-rwxr-xr-x 1 root root 55744 Dec 13 16:30 c2/rootfs/app/server\nc2/rootfs/app/server: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, BuildID[sh"
+  },
+  {
+   "show": "find c2/rootfs | head -n 20",
+   "out": "c2/rootfs\nc2/rootfs/app\nc2/rootfs/app/server"
+  },
+  {
+   "show": "ldd c2/rootfs/app/server",
+   "out": "\tlinux-vdso.so.1 (0x00007fe4b76c4000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007fe4b7400000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007fe4b76c6000)"
+  },
+  {
+   "show": "R=c2/rootfs; for lib in $(ldd /usr/bin/printf | grep -o '/[^ ]*'); do mkdir -p $R$(dirname $lib); cp -L $lib $R$lib; done; bin/run-c2.sh",
+   "out": "orders-api: 200 OK"
+  }
+ ],
+ [
+  {
+   "show": "curl -s -m 3 http://10.200.0.2:8080/ ; echo \"outside exit=$?\"",
+   "out": "outside exit=7"
+  },
+  {
+   "show": "ip netns exec c3 curl -s -m 3 http://127.0.0.1:8080/ ; echo \"inside exit=$?\"",
+   "out": "orders-api: 200 OK (from inside the container)\ninside exit=0"
+  },
+  {
+   "show": "ip netns exec c3 ss -ltn",
+   "out": "State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess\nLISTEN 0      5          127.0.0.1:8080      0.0.0.0:*          "
+  },
+  {
+   "show": "cat c3/app.conf",
+   "out": "BIND=127.0.0.1\nPORT=8080"
+  },
+  {
+   "show": "sed -i 's/^BIND=.*/BIND=0.0.0.0/' c3/app.conf; bin/run-c3.sh >/dev/null; curl -s http://10.200.0.2:8080/",
+   "out": "orders-api: 200 OK (from inside the container)"
+  }
+ ],
+ [
+  {
+   "show": "bin/c4.sh exec 'echo order-1001 >> /data/orders.txt'; bin/c4.sh exec 'cat /data/orders.txt'",
+   "out": "order-1001"
+  },
+  {
+   "show": "ls -R c4/upper | head -n 6",
+   "out": "c4/upper:\ndata\n\nc4/upper/data:\norders.txt"
+  },
+  {
+   "show": "bin/c4.sh restart >/dev/null; bin/c4.sh exec \"cat /data/orders.txt\" 2>&1; echo \"after restart exit=$?\"",
+   "out": "cat: can't open '/data/orders.txt': No such file or directory\nafter restart exit=1"
+  },
+  {
+   "show": "cat c4/volumes.conf",
+   "out": "# one volume per line: <host path>:<path inside the container>\n# (empty for now)"
+  },
+  {
+   "show": "echo '/opt/prodbreak/c4/volume:/data' >> c4/volumes.conf; bin/c4.sh restart >/dev/null; bin/c4.sh exec 'echo order-1001 >> /data/orders.txt'; bin/c4.sh restart >/dev/null; bin/c4.sh exec 'cat /data/orders.txt'",
+   "out": "order-1001"
+  }
+ ]
+]
