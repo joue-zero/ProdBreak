@@ -1,5 +1,7 @@
 # Lab 09: Internal Server Error - When the App Itself Says No
 
+> 🎬 **Prefer to watch first?** Video walkthrough of this lab: [Watch on YouTube](https://youtu.be/GlY4z5iQ7C8) (English, with an Arabic audio track you can pick in the player settings)
+
 ### The Interview Prompt
 > *"Users are getting `500 Internal Server Error`, but the proxy, the network, and the process all look fine. How do you find the cause?"*
 

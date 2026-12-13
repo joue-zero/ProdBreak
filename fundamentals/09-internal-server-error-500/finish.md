@@ -11,3 +11,5 @@ Four things that changed underneath working code:
 > *"A 500 means the app was reached and failed internally, so the proxy and network are exonerated and the detail lives in the app log. I find the stack trace for the failing request, ideally via a request ID, read the last lines to name the exception, then ask what changed: config or secrets, a dependency, the runtime environment and permissions, the data or schema, or the code. I reproduce with the exact request, fix the cause, and then make sure the failure is caught earlier next time with a post-deploy smoke test and an alert on 5xx rate, so we find out before the users do."*
 
 Full interview breakdown and follow-up traps: see this lab's `README.md` in the repository.
+
+🎬 Video walkthrough of this lab: [Watch on YouTube](https://youtu.be/GlY4z5iQ7C8)
