@@ -1,5 +1,7 @@
 # Lab 10: Containers Are Just Processes
 
+> 🎬 **Prefer to watch first?** Video walkthrough of this lab: [Watch on YouTube](https://youtu.be/WDOa-tYkWAM) (English, with an Arabic audio track you can pick in the player settings)
+
 ### The Interview Prompt
 > *"What is a container, really? And why does a container sometimes take 10 seconds to stop, or 'work inside but not outside', or lose its data when it restarts?"*
 

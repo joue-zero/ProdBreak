@@ -18,3 +18,5 @@ Four container failures, four primitives:
 > *"A container is a normal Linux process with three things: namespaces limit what it sees, cgroups limit what it can use, and an image gives it a root filesystem built from read-only layers. So container problems map to primitives. A container that takes ten seconds to stop is a PID 1 that doesn't handle SIGTERM, so Docker waits and then SIGKILLs it. 'File not found' for a file that exists is usually a missing dynamic loader or libraries in the image. 'Works inside, refused outside' is a bind address of 127.0.0.1 inside its own network namespace. Lost data on restart means state was in the writable layer instead of a volume. And exit code 137 with OOMKilled means the cgroup memory limit hit."*
 
 Full interview breakdown and follow-up traps: see this lab's `README.md` in the repository.
+
+🎬 Video walkthrough of this lab: [Watch on YouTube](https://youtu.be/WDOa-tYkWAM)
