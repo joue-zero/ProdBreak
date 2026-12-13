@@ -1,0 +1,82 @@
+[
+ [
+  {
+   "show": "cat legacy-client.sh",
+   "out": "#!/bin/bash\n# Legacy inventory client: speaks raw HTTP over a TCP socket.\nexec 3<>/dev/tcp/127.0.0.1/8080\nprintf 'GET /orders HTTP/1.1\\r\\nUser-Agent: legacy-client/1.0\\r\\nConnection: close\\r\\n\\r\\n' >&3\ntimeout 5 cat <&3"
+  },
+  {
+   "show": "bash legacy-client.sh | head -n 8",
+   "out": "HTTP/1.1 400 Bad Request\nServer: nginx/1.24.0 (Ubuntu)\nDate: Sun, 13 Dec 2026 12:34:07 GMT\nContent-Type: text/html\nContent-Length: 166\nConnection: close\n\n<html>"
+  },
+  {
+   "show": "curl -sv http://127.0.0.1:8080/orders 2>&1 | grep -E '^[>]' | head -n 6",
+   "out": "> GET /orders HTTP/1.1\n> Host: 127.0.0.1:8080\n> User-Agent: curl/8.5.0\n> Accept: */*\n> "
+  },
+  {
+   "show": "tail -n 2 logs/nginx-error.log",
+   "out": "2026/12/13 14:34:07 [info] 530#530: *2 client sent HTTP/1.1 request without \"Host\" header while reading client request headers, client: 127.0.0.1, server: , request: \"GET /orders HTTP/1.1\"\n2026/12/13 14:34:07 [info] 530#530: *3 client 127.0.0.1 closed keepalive connection"
+  },
+  {
+   "show": "sed -i 's#GET /orders HTTP/1.1\\\\r\\\\n#GET /orders HTTP/1.1\\\\r\\\\nHost: orders.local\\\\r\\\\n#' legacy-client.sh && bash legacy-client.sh | tail -n 3",
+   "out": "Connection: close\n\norders-api: 200 OK"
+  }
+ ],
+ [
+  {
+   "show": "cat client.env",
+   "out": "ORDERS_URL=http://localhost:8443"
+  },
+  {
+   "show": "bash client.sh | head -n 8",
+   "out": "<html>\n<head><title>400 The plain HTTP request was sent to HTTPS port</title></head>\n<body>\n<center><h1>400 Bad Request</h1></center>\n<center>The plain HTTP request was sent to HTTPS port</center>\n<hr><center>nginx/1.24.0 (Ubuntu)</center>\n</body>\n</html>"
+  },
+  {
+   "show": "curl -skv https://localhost:8443/ 2>&1 | grep -E 'HTTP/|TLS' | head -n 4",
+   "out": "* TLSv1.3 (OUT), TLS handshake, Client hello (1):\n* TLSv1.3 (IN), TLS handshake, Server hello (2):\n* TLSv1.3 (IN), TLS handshake, Encrypted Extensions (8):\n* TLSv1.3 (IN), TLS handshake, Certificate (11):"
+  },
+  {
+   "show": "sed -i 's#^ORDERS_URL=http://#ORDERS_URL=https://#' client.env && bash client.sh",
+   "out": "orders-api: 200 OK"
+  }
+ ],
+ [
+  {
+   "show": "curl -s -o /dev/null -w 'small: %{http_code}\\n' http://localhost:8080/",
+   "out": "small: 200"
+  },
+  {
+   "show": "COOKIE=$(python3 -c \"print('a'*3000)\"); curl -s -o /dev/null -w '3KB cookie: %{http_code}\\n' -H \"Cookie: session=$COOKIE\" http://localhost:8080/",
+   "out": "3KB cookie: 400"
+  },
+  {
+   "show": "tail -n 1 logs/nginx-error.log | cut -c1-130",
+   "out": "2026/12/13 14:34:12 [info] 642#642: *4 client sent too long header line: \"Cookie: session=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  {
+   "show": "grep large_client nginx.conf",
+   "out": "  large_client_header_buffers 4 1k;"
+  },
+  {
+   "show": "sed -i 's/large_client_header_buffers 4 1k;/large_client_header_buffers 4 16k;/' nginx.conf && nginx -c $PWD/nginx.conf -s reload && sleep 1 && curl -s -H \"Cookie: session=$COOKIE\" http://localhost:8080/",
+   "out": "orders-api: 200 OK\n2026/12/13 14:34:12 [notice] 659#659: signal process started"
+  }
+ ],
+ [
+  {
+   "show": "grep -E '^(LEN|BODY)=' post-client.sh",
+   "out": "BODY='item=widget&qty=3'\nLEN=100"
+  },
+  {
+   "show": "time bash post-client.sh",
+   "out": "real\t0m5.009s"
+  },
+  {
+   "show": "tail -n 1 logs/nginx-access.log | cut -c1-120",
+   "out": "127.0.0.1 - - [13/Dec/2026:14:34:20 +0200] \"POST /orders HTTP/1.1\" 408 0 \"-\" \"-\""
+  },
+  {
+   "show": "sed -i 's/^LEN=100/LEN=${#BODY}/' post-client.sh && time bash post-client.sh",
+   "out": "HTTP/1.1 201 Created\nServer: nginx/1.24.0 (Ubuntu)\nDate: Sun, 13 Dec 2026 12:34:20 GMT\nContent-Length: 27\nConnection: close\n\ncreated: item=widget&qty=3\nreal\t0m0.006s"
+  }
+ ]
+]

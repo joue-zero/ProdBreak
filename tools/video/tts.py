@@ -2,6 +2,11 @@ import json, os, sys
 import soundfile as sf
 import os as _o; sys.path.insert(0, _o.environ.get("LABDIR", "/home/claude/video/lab03")); sys.path.insert(0, "/home/claude/video")
 from script import BEATS
+if sys.argv[1] == "meta":   # write /tmp/vid/audio/meta.json once all beats are synthesized
+    meta = []
+    for i, b in enumerate(BEATS):
+        data, sr = sf.read(f"/tmp/vid/audio/b{i:02d}.wav"); meta.append({"i": i, "dur": len(data) / sr, "sr": sr})
+    json.dump(meta, open("/tmp/vid/audio/meta.json", "w")); print("meta", len(meta)); sys.exit()
 shard, nshards = int(sys.argv[1]), int(sys.argv[2])
 os.makedirs("/tmp/vid/audio", exist_ok=True)
 from kokoro_onnx import Kokoro
