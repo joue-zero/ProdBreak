@@ -1,0 +1,74 @@
+[
+ [
+  {
+   "show": "awk '{print $5}' logs/access.log | sort | uniq -c | sort -rn",
+   "out": "   8034 200\n   1953 201\n    533 502\n    248 404\n     32 500"
+  },
+  {
+   "show": "awk '$5>=500 {print $3, $4, $5}' logs/access.log | sort | uniq -c | sort -rn | head -n 4",
+   "out": "     18 POST /api/payments 500\n      4 POST /api/orders 500\n      3 GET /api/orders/407 502\n      2 GET /static/app.js 500"
+  },
+  {
+   "show": "awk '$5>=500 {print $3, $4, $5}' logs/access.log | sed -E 's#/[0-9]+#/:id#g' | sort | uniq -c | sort -rn | head -n 3",
+   "out": "    533 GET /api/orders/:id 502\n     18 POST /api/payments 500\n      5 GET /api/orders/:id 500"
+  },
+  {
+   "show": "awk '$5>=500 {print $3, $4, $5}' logs/access.log | sed -E 's#/[0-9]+#/:id#g' | sort | uniq -c | sort -rn | head -n 1 | awk '{print $2, $3, $4}' > answer.txt; cat answer.txt",
+   "out": "GET /api/orders/:id 502"
+  }
+ ],
+ [
+  {
+   "show": "cat logs/changes.log",
+   "out": "09:31:07 deploy v2.13 started\n09:31:44 deploy v2.13 finished\n10:41:05 deploy v2.14 started\n10:41:49 deploy v2.14 finished\n11:10:00 cron nightly-reindex started\n11:25:00 cron nightly-reindex finished"
+  },
+  {
+   "show": "awk '{t=substr($2,12,5); n[t]++; if($5>=500) e[t]++} END{for(t in n) printf \"%s %.1f\\n\", t, 100*(e[t]+0)/n[t]}' logs/access.log | sort | awk '$2 >= 1' | head -n 6",
+   "out": "09:17 1.1\n09:31 1.7\n10:14 1.1\n10:41 5.0\n10:42 17.8\n10:43 17.8"
+  },
+  {
+   "show": "awk '{t=substr($2,12,5); n[t]++; if($5>=500) e[t]++} END{for(t in n) printf \"%s %.1f\\n\", t, 100*(e[t]+0)/n[t]}' logs/access.log | sort | awk '$2 >= 4' | head -n 3",
+   "out": "10:41 5.0\n10:42 17.8\n10:43 17.8"
+  },
+  {
+   "show": "grep -n 'finished' logs/changes.log",
+   "out": "2:09:31:44 deploy v2.13 finished\n4:10:41:49 deploy v2.14 finished\n6:11:25:00 cron nightly-reindex finished"
+  },
+  {
+   "show": "echo \"10:41 v2.14\" > answer.txt; cat answer.txt",
+   "out": "10:41 v2.14"
+  }
+ ],
+ [
+  {
+   "show": "awk '{n[$8]++; if($5>=500) e[$8]++} END{for(u in n) printf \"%s %d %d %.1f%%\\n\", u, e[u]+0, n[u], 100*(e[u]+0)/n[u]}' logs/access.log | sort",
+   "out": "10.0.1.11:3000 1 3658 0.0%\n10.0.1.12:3000 0 3594 0.0%\n10.0.1.13:3000 1016 3554 28.6%\n10.0.1.14:3000 6 3594 0.2%"
+  },
+  {
+   "show": "cat pool.conf",
+   "out": "upstream orders {\n    server 10.0.1.11:3000;\n    server 10.0.1.12:3000;\n    server 10.0.1.13:3000;\n    server 10.0.1.14:3000;\n}"
+  },
+  {
+   "show": "sed -i 's#^\\(\\s*server 10.0.1.13:3000\\);#\\1 down;#' pool.conf; cat pool.conf",
+   "out": "upstream orders {\n    server 10.0.1.11:3000;\n    server 10.0.1.12:3000;\n    server 10.0.1.13:3000 down;\n    server 10.0.1.14:3000;\n}"
+  }
+ ],
+ [
+  {
+   "show": "awk '{n++; if($5>=500) e++} END{printf \"all lines: %d/%d = %.3f%%\\n\", e, n, 100*e/n}' logs/access.log",
+   "out": "all lines: 49/57600 = 0.085%"
+  },
+  {
+   "show": "awk '$4 ~ /^\\/api\\//{n++; if($5>=500) e++} END{printf \"api only: %d/%d = %.3f%%\\n\", e, n, 100*e/n}' logs/access.log",
+   "out": "api only: 46/19006 = 0.242%"
+  },
+  {
+   "show": "awk '{split($4,a,\"/\"); c[a[2]]++} END{for(k in c) print k, c[k]}' logs/access.log | sort",
+   "out": "api 19006\nhealthz 28800\nstatic 9794"
+  },
+  {
+   "show": "RATE=$(awk '$4 ~ /^\\/api\\//{n++; if($5>=500) e++} END{printf \"%.2f\", 100*e/n}' logs/access.log); awk -v r=\"$RATE\" 'BEGIN{print r, (r+0 > 0.10 ? \"BREACH\" : \"OK\")}' > answer.txt; cat answer.txt",
+   "out": "0.24 BREACH"
+  }
+ ]
+]
