@@ -16,3 +16,5 @@ Four different reasons a stopwatch fired:
 > *"A 504 means the connection worked but the reply didn't arrive before a timeout. First I identify which timer fired: failures at exactly N seconds point at a configured timeout. Then I split the path and time each hop, using the proxy's `request_time` and `upstream_response_time` and curling the app directly. Fast direct and slow via proxy means the proxy layer; slow direct means the app or what it depends on: saturated workers, an exhausted pool, a lock, a slow dependency. I fix the real cause rather than just raising timeouts, and I make timeouts decrease inward so the innermost failure is the one that shows up."*
 
 Full interview breakdown and follow-up traps: see this lab's `README.md` in the repository.
+
+🎬 Video walkthrough of this lab: [Watch on YouTube](https://youtu.be/fg8Y65Dnt8E)

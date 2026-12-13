@@ -1,5 +1,7 @@
 # Lab 08: Gateway Timeout - Who Ran Out of Patience?
 
+> 🎬 **Prefer to watch first?** Video walkthrough of this lab: [Watch on YouTube](https://youtu.be/fg8Y65Dnt8E) (English, with an Arabic audio track you can pick in the player settings)
+
 ### The Interview Prompt
 > *"Users are getting `504 Gateway Timeout`, but the app looks healthy. Walk me through your troubleshooting flow."*
 
