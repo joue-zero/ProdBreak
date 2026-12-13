@@ -22,7 +22,7 @@ def title_card(d, p, R, num, lines, question, chips):
 _cache = {}
 def image_card(d, p, R, path, img=None):
     """Fit a diagram PNG below the header; fade it in over the first 15 percent."""
-    if path not in _cache: _cache[path] = Image.open(path).convert("RGB")
+    if path not in _cache: raw = Image.open(path).convert("RGBA"); bg = Image.new("RGBA", raw.size, R.BG + (255,)); bg.alpha_composite(raw); _cache[path] = bg.convert("RGB")
     im = _cache[path]
     box_w, box_h = R.W - 140, R.H - 190
     s = min(box_w / im.width, box_h / im.height)
