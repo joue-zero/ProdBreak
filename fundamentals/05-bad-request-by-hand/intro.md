@@ -1,5 +1,7 @@
 # Lab 05: Bad Request - Speaking HTTP by Hand
 
+> 🎬 **Prefer to watch first?** Video walkthrough of this lab: [Watch on YouTube](https://youtu.be/dw7pHhJsbRU) (English, with an Arabic audio track you can pick in the player settings)
+
 ### The Interview Prompt
 > *"A client gets `400 Bad Request` (or a request just hangs) even though the server is healthy and `curl` from your laptop works. How do you debug it?"*
 

@@ -11,3 +11,5 @@ Four ways a request breaks before the app even sees it:
 > *"HTTP is text over TCP and servers parse it strictly. For a 400 I look at the exact request bytes with `curl -v` or by crafting it with `nc`, and compare against what the server requires: a `Host` header, a terminating blank line, matching `Content-Length`, headers within the buffer limits, and the right protocol for the port. A 400 comes from the proxy or server before the app, so I read its error log, and for a request that hangs I check framing: `Content-Length` versus the bytes actually sent."*
 
 Full interview breakdown and follow-up traps: see this lab's `README.md` in the repository.
+
+🎬 Video walkthrough of this lab: [Watch on YouTube](https://youtu.be/dw7pHhJsbRU)
