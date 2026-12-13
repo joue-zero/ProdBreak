@@ -1,0 +1,78 @@
+[
+ [
+  {
+   "show": "curl -s -o /dev/null -w \"via proxy: %{http_code}\\n\" http://localhost:8080/pay; curl -s -o /dev/null -w \"direct:    %{http_code}\\n\" http://localhost:3000/pay; curl -s -o /dev/null -w \"home page:  %{http_code}\\n\" http://localhost:8080/",
+   "out": "via proxy: 500\ndirect:    500\nhome page:  200"
+  },
+  {
+   "show": "grep -v '^[ ~^]*$' logs/app.log | grep -B3 '^[A-Za-z0-9.]*Error' | tail -n 4",
+   "out": "  File \"/opt/prodbreak/app.py\", line 7, in route\n    key = os.environ[\"PAYMENTS_API_KEY\"]        # renamed in the last release\n  File \"<frozen os>\", line 717, in __getitem__\nKeyError: 'PAYMENTS_API_KEY'"
+  },
+  {
+   "show": "grep -n environ app.py; cat app.env",
+   "out": "7:            key = os.environ[\"PAYMENTS_API_KEY\"]        # renamed in the last release\nLOG_LEVEL=info\nPAYMENT_API_KEY=sk_test_12345"
+  },
+  {
+   "show": "sed -i 's/^PAYMENT_API_KEY=/PAYMENTS_API_KEY=/' app.env && ./restart-app.sh; curl -s http://localhost:8080/pay",
+   "out": "app restarted\npayment-ok (key ends 2345)"
+  }
+ ],
+ [
+  {
+   "show": "curl -s -o /dev/null -w \"via proxy: %{http_code}\\n\" http://localhost:8080/orders; curl -s -o /dev/null -w \"home page:  %{http_code}\\n\" http://localhost:8080/",
+   "out": "via proxy: 500\nhome page:  200"
+  },
+  {
+   "show": "tail -n 2 logs/nginx-access.log | cut -c1-120",
+   "out": "127.0.0.1 - - [13/Dec/2026:16:17:42 +0200] \"GET /orders HTTP/1.1\" 500 22 \"-\" \"curl/8.5.0\"\n127.0.0.1 - - [13/Dec/2026:16:17:42 +0200] \"GET / HTTP/1.1\" 200 19 \"-\" \"curl/8.5.0\""
+  },
+  {
+   "show": "grep -v '^[ ~^]*$' logs/app.log | grep -B3 '^[A-Za-z0-9.]*Error' | tail -n 4",
+   "out": "    return self.do_open(http.client.HTTPConnection, req)\n  File \"/usr/local/lib/python3.13/urllib/request.py\", line 1334, in do_open\n    raise URLError(err)\nurllib.error.URLError: <urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "show": "cat app.conf; ss -ltn | grep -E ':543[23]'",
+   "out": "# orders app settings\nDB_HOST=127.0.0.1\nDB_PORT=5432\nLISTEN 0      5          127.0.0.1:5433       0.0.0.0:*          "
+  },
+  {
+   "show": "sed -i 's/^DB_PORT=.*/DB_PORT=5433/' app.conf && ./restart-app.sh; curl -s http://localhost:8080/orders",
+   "out": "app restarted\norders: 3 rows"
+  }
+ ],
+ [
+  {
+   "show": "curl -s -o /dev/null -w \"GET  /          -> %{http_code}\\n\" http://localhost:8080/; curl -s -o /dev/null -w \"POST /checkout  -> %{http_code}\\n\" -X POST http://localhost:8080/checkout",
+   "out": "GET  /          -> 200\nPOST /checkout  -> 500"
+  },
+  {
+   "show": "grep -v '^[ ~^]*$' logs/app.log | grep -B3 '^[A-Za-z0-9.]*Error' | tail -n 4",
+   "out": "Traceback (most recent call last):\n  File \"/opt/prodbreak/app.py\", line 8, in handle_request\n    with open(\"/opt/prodbreak/data/receipts.log\", \"a\") as f:\nPermissionError: [Errno 13] Permission denied: '/opt/prodbreak/data/receipts.log'"
+  },
+  {
+   "show": "ps -o user,pid,cmd -C python3 | grep app.py | cut -c1-70; ls -ld data",
+   "out": "pbapp     7250 python3 /opt/prodbreak/app.py\ndrwxr-xr-x 2 root root 4096 Dec 13 16:17 data"
+  },
+  {
+   "show": "chown pbapp:pbapp data; curl -s -X POST http://localhost:8080/checkout",
+   "out": "receipt-saved"
+  }
+ ],
+ [
+  {
+   "show": "curl -s -o /dev/null -w \"list    /orders    -> %{http_code}\\n\" http://localhost:8080/orders; curl -s -o /dev/null -w \"detail  /orders/1  -> %{http_code}\\n\" http://localhost:8080/orders/1",
+   "out": "list    /orders    -> 200\ndetail  /orders/1  -> 500"
+  },
+  {
+   "show": "grep -v '^[ ~^]*$' logs/app.log | grep -B3 '^[A-Za-z0-9.]*Error' | tail -n 4",
+   "out": "  File \"/opt/prodbreak/app.py\", line 15, in route\n    row = db.execute(\"SELECT id, customer, total, discount FROM orders WHERE id = ?\",\n                     (int(m.group(1)),)).fetchone()\nsqlite3.OperationalError: no such column: discount"
+  },
+  {
+   "show": "grep -n discount app.py | head -n 1; sqlite3 orders.db \".schema orders\"; ls migrations",
+   "out": "15:                row = db.execute(\"SELECT id, customer, total, discount FROM orders WHERE id = ?\",\nCREATE TABLE orders (id INTEGER PRIMARY KEY, customer TEXT, total INTEGER);\n001_create_orders.sql\n002_add_discount.sql"
+  },
+  {
+   "show": "sqlite3 orders.db < migrations/002_add_discount.sql; curl -s http://localhost:8080/orders/1",
+   "out": "order 1 customer=dana total=40 discount=5"
+  }
+ ]
+]
