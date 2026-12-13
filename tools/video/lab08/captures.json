@@ -1,0 +1,90 @@
+[
+ [
+  {
+   "show": "curl -s -o /dev/null -w \"via proxy: %{http_code} in %{time_total}s\\n\" http://localhost:8080/report; curl -s -o /dev/null -w \"direct:    %{http_code} in %{time_total}s\\n\" http://localhost:3000/report",
+   "out": "via proxy: 504 in 2.003296s\ndirect:    200 in 4.001796s"
+  },
+  {
+   "show": "tail -n 1 logs/nginx-error.log | cut -c1-190",
+   "out": "2026/12/13 15:55:11 [error] 5306#5306: *2 upstream timed out (110: Connection timed out) while reading response header from upstream, client: 127.0.0.1, server: , request: \"GET /report HTTP/"
+  },
+  {
+   "show": "grep GET logs/app.log | tail -n 1",
+   "out": "app: \"GET /report HTTP/1.1\" 200 -"
+  },
+  {
+   "show": "grep proxy_read_timeout nginx.conf",
+   "out": "      proxy_read_timeout 2s;"
+  },
+  {
+   "show": "sed -i 's/proxy_read_timeout 2s;/proxy_read_timeout 10s;/' nginx.conf && nginx -s reload; curl -s -o /dev/null -w \"via proxy: %{http_code} in %{time_total}s\\n\" http://localhost:8080/report",
+   "out": "via proxy: 200 in 4.001930s"
+  }
+ ],
+ [
+  {
+   "show": "for i in 1 2 3 4; do curl -s -o /dev/null -w \"via proxy / -> %{http_code} in %{time_total}s\\n\" http://localhost:8080/; done",
+   "out": "via proxy / -> 200 in 0.998175s\nvia proxy / -> 200 in 0.000800s\nvia proxy / -> 504 in 2.002722s\nvia proxy / -> 200 in 0.996272s"
+  },
+  {
+   "show": "tail -n 1 logs/nginx-error.log | cut -c1-190",
+   "out": "2026/12/13 15:55:27 [error] 5365#5365: *6 upstream timed out (110: Connection timed out) while reading response header from upstream, client: 127.0.0.1, server: , request: \"GET / HTTP/1.1\", "
+  },
+  {
+   "show": "for i in 1 2 3; do curl -s -o /dev/null -w \"direct / -> %{time_total}s\\n\" http://localhost:3000/; done",
+   "out": "direct / -> 2.982566s\ndirect / -> 2.998529s\ndirect / -> 0.000514s"
+  },
+  {
+   "show": "cat app.conf",
+   "out": "# orders app settings\nWORKERS=1"
+  },
+  {
+   "show": "sed -i 's/^WORKERS=.*/WORKERS=8/' app.conf && ./restart-app.sh && for i in 1 2 3 4; do curl -s -o /dev/null -w \"via proxy / -> %{http_code} in %{time_total}s\\n\" http://localhost:8080/; done",
+   "out": "app restarted\nvia proxy / -> 200 in 0.001794s\nvia proxy / -> 200 in 0.001364s\nvia proxy / -> 200 in 0.001074s\nvia proxy / -> 200 in 0.000993s"
+  }
+ ],
+ [
+  {
+   "show": "for p in 8080 8081 3000; do curl -s -o /dev/null -w \"port $p: %{http_code} in %{time_total}s\\n\" http://localhost:$p/export; done",
+   "out": "port 8080: 504 in 3.004869s\nport 8081: 504 in 3.003912s\nport 3000: 200 in 5.001480s"
+  },
+  {
+   "show": "tail -n 1 logs/edge-access.log | cut -c1-200",
+   "out": "127.0.0.1 \"GET /export HTTP/1.1\" status=504 request_time=3.004 upstream_status=504 upstream_time=3.004"
+  },
+  {
+   "show": "grep -n timeout edge.conf gateway.conf",
+   "out": "edge.conf:12:      proxy_read_timeout 60s;\ngateway.conf:12:      proxy_read_timeout 3s;"
+  },
+  {
+   "show": "sed -i 's/proxy_read_timeout 3s;/proxy_read_timeout 30s;/' gateway.conf && nginx -s reload; curl -s -o /dev/null -w \"edge: %{http_code} in %{time_total}s\\n\" http://localhost:8080/export",
+   "out": "edge: 200 in 5.002443s"
+  }
+ ],
+ [
+  {
+   "show": "curl -s -m 6 -o /dev/null -w \"orders: %{http_code} after %{time_total}s\\n\" http://localhost:8080/orders",
+   "out": "orders: 504 after 5.008049s"
+  },
+  {
+   "show": "tail -n 2 logs/app.log",
+   "out": "app: querying db...\napp: querying db..."
+  },
+  {
+   "show": "grep -m1 'holds the lock' logs/db.log",
+   "out": "db: BEGIN: session 127.0.0.1:57584 holds the lock"
+  },
+  {
+   "show": "ss -tnp | grep -E '127.0.0.1:57584 +127.0.0.1:5432'",
+   "out": "ESTAB      0      0          127.0.0.1:57584     127.0.0.1:5432  users:((\"python3\",pid=5700,fd=3))"
+  },
+  {
+   "show": "ps -fp 5700",
+   "out": "UID        PID  PPID  C STIME TTY          TIME CMD\nroot      5700     1  0 15:55 ?        00:00:00 python3 /opt/prodbreak/migration.py"
+  },
+  {
+   "show": "pkill -f migration.py; sleep 3; curl -s http://localhost:8080/orders",
+   "out": "orders: 3 rows"
+  }
+ ]
+]
