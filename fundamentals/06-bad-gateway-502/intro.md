@@ -1,5 +1,7 @@
 # Lab 06: Bad Gateway - The Proxy That Got a Bad Answer
 
+> 🎬 **Prefer to watch first?** Video walkthrough of this lab: [Watch on YouTube](https://youtu.be/kPuHVVXraEM) (English, with an Arabic audio track you can pick in the player settings)
+
 ### The Interview Prompt
 > *"Users are getting `502 Bad Gateway`. The proxy is up and the app process is running. Walk me through how you troubleshoot it."*
 

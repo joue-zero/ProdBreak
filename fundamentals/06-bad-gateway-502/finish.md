@@ -14,3 +14,5 @@ You hit all three buckets of 502, plus the sneakiest variant:
 > *"A 502 means the proxy reached for the upstream and got something unusable: refused, dropped, or invalid. I read the proxy's error log to see which, then curl the app directly to bypass the proxy. Refused means wrong address or the app is down. Invalid means a protocol mismatch, like HTTP to a TLS port. Dropped means the app crashed or closed the socket, so I check the app's logs for a traceback, an OOM kill, or a keep-alive timeout shorter than the proxy's. For intermittent 502s right after idle periods I suspect exactly that timeout mismatch."*
 
 Full interview breakdown and follow-up traps: see this lab's `README.md` in the repository.
+
+🎬 Video walkthrough of this lab: [Watch on YouTube](https://youtu.be/kPuHVVXraEM)
