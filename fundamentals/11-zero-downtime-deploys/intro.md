@@ -1,5 +1,7 @@
 # Lab 11: The Deploy That Dropped Users
 
+> 🎬 **Prefer to watch first?** Video walkthrough of this lab: [Watch on YouTube](https://youtu.be/0bJu9XAZDxA) (English, with an Arabic audio track you can pick in the player settings)
+
 ### The Interview Prompt
 > *"Our deploys succeed, but users see errors during the rollout. What's going wrong and how do you fix it?"*
 

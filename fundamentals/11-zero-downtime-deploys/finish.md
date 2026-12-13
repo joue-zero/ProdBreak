@@ -15,3 +15,5 @@ Four deploys that "succeeded", four different broken promises:
 > *"Errors that only appear during a deploy are almost always one of three things: traffic sent to an instance that isn't ready yet, in-flight requests killed when the old instance stops, or the proxy dropping connections while it switches. So I start the new version beside the old one, gate the switch on a real readiness check, reload the proxy gracefully, and stop the old one with SIGTERM and a grace period, with SIGKILL only as a last resort. I also make sure signals actually reach the app: no shell wrapper without `exec`. In Kubernetes the same ideas are readiness probes, `maxUnavailable`, `preStop` and `terminationGracePeriodSeconds`."*
 
 Full interview breakdown and follow-up traps: see this lab's `README.md` in the repository.
+
+🎬 Video walkthrough of this lab: [Watch on YouTube](https://youtu.be/0bJu9XAZDxA)
