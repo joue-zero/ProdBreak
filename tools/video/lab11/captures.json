@@ -1,0 +1,94 @@
+[
+ [
+  {
+   "show": "curl -s -o /dev/null -m 10 -w \"slow request: %{http_code}\\n\" http://localhost:8080/slow & sleep 0.4; bin/deploy.sh v2; wait",
+   "out": "deploy: starting v2 on :9002 (old is on :9001)\ndeploy: switching nginx to :9002\ndeploy: stopping old version on :9001\ndeploy: done, serving v2\nslow request: 502\n2026/12/13 16:45:00 [notice] 9400#9400: signal process started"
+  },
+  {
+   "show": "sed -n '/stopping old/,$p' bin/deploy.sh",
+   "out": "echo \"deploy: stopping old version on :$OLD\"\nOLDPID=$(cat $PB/run/app-$OLD.pid 2>/dev/null)\nif [ -n \"$OLDPID\" ]; then\n  kill -9 \"$OLDPID\" 2>/dev/null\nfi\necho \"deploy: done, serving $VER\""
+  },
+  {
+   "show": "grep -c draining logs/app-9001.log",
+   "out": "0"
+  },
+  {
+   "show": "sed -i 's|kill -9 \"$OLDPID\" 2>/dev/null|kill -TERM \"$OLDPID\"; while kill -0 \"$OLDPID\" 2>/dev/null; do sleep 0.2; done|' bin/deploy.sh",
+   "out": ""
+  },
+  {
+   "show": "curl -s -o /dev/null -m 10 -w \"slow request: %{http_code}\\n\" http://localhost:8080/slow & sleep 0.4; bin/deploy.sh v3; wait; grep -E 'draining|drained' logs/app-9002.log",
+   "out": "deploy: starting v3 on :9001 (old is on :9002)\ndeploy: switching nginx to :9001\ndeploy: stopping old version on :9002\nslow request: 200\ndeploy: done, serving v3\napp v2: SIGTERM received, draining in-flight requests\napp v2: drained, exiting\n2026/12/13 16:45:02 [notice] 9425#9425: signal process started"
+  }
+ ],
+ [
+  {
+   "show": "bin/deploy.sh v4; echo \"exit=$?\"",
+   "out": "deploy: starting v4 on :9002 (old is on :9001)\ndeploy: v4 never became healthy on :9002, aborting (old version stays live)\nexit=1"
+  },
+  {
+   "show": "curl -s localhost:9002/health; ss -ltnp 'sport = :9001 or sport = :9002' | cut -c1-110",
+   "out": "ok v2\nState  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess                           \nLISTEN 0      5          127.0.0.1:9002      0.0.0.0:*    users:((\"python3\",pid=9483,fd=3))\nLISTEN 0      5          127.0.0.1:9001      0.0.0.0:*    users:((\"python3\",pid=9493,fd=3))"
+  },
+  {
+   "show": "ps -ef --forest | grep -E 'run-app|app.py' | grep -v grep | cut -c1-110",
+   "out": "root      9483     1  0 16:45 ?        00:00:00 python3 /opt/prodbreak/app.py\nroot      9490     1  0 16:45 ?        00:00:00 /bin/bash /opt/prodbreak/bin/run-app.sh\nroot      9493  9490  0 16:45 ?        00:00:00  \\_ python3 /opt/prodbreak/app.py"
+  },
+  {
+   "show": "grep -n python3 bin/run-app.sh",
+   "out": "4:python3 /opt/prodbreak/app.py"
+  },
+  {
+   "show": "sed -i 's|^python3 /opt/prodbreak/app.py|exec python3 /opt/prodbreak/app.py|' bin/run-app.sh; kill $(ss -ltnp 'sport = :9002' | grep -o 'pid=[0-9]*' | head -n1 | cut -d= -f2); sleep 1; bin/deploy.sh v4 | tail -n 2",
+   "out": "deploy: stopping old version on :9001\ndeploy: done, serving v4\n2026/12/13 16:45:26 [notice] 9722#9722: signal process started"
+  },
+  {
+   "show": "kill $(ss -ltnp 'sport = :9001' | grep -o 'pid=[0-9]*' | head -n1 | cut -d= -f2); sleep 1; pgrep -fc /opt/prodbreak/app.py",
+   "out": "1"
+  }
+ ],
+ [
+  {
+   "show": "( for i in $(seq 1 60); do curl -s -o /dev/null -m 2 -w \"%{http_code} \" http://localhost:8080/; sleep 0.1; done; echo ) & sleep 0.5; bin/deploy.sh v2; wait",
+   "out": "200 200 200 200 200 deploy: starting v2 on :9002 (old is on :9001)\n200 200 200 200 200 deploy: switching nginx to :9002\n200 502 502 502 502 502 502 502 502 deploy: stopping old version on :9001\n502 502 502 502 502 502 502 502 502 502 502 deploy: done, serving v2\n502 502 502 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 \n2026/12/13 16:45:32 [notice] 9833#9833: signal process started"
+  },
+  {
+   "show": "sed -n '/starting/,/switching/p' bin/deploy.sh",
+   "out": "echo \"deploy: starting $VER on :$NEW (old is on :$OLD)\"\n$PB/bin/start-app.sh $NEW $VER\n\nsleep 0.5    # give it a moment to start\necho \"deploy: switching nginx to :$NEW\""
+  },
+  {
+   "show": "grep -i refused logs/nginx-error.log | tail -n 1 | cut -c1-170",
+   "out": "2026/12/13 16:45:35 [error] 9836#9836: *66 connect() failed (111: Connection refused) while connecting to upstream, client: 127.0.0.1, server: , request: \"GET / HTTP/1.1\""
+  },
+  {
+   "show": "sed -i 's|^sleep 0.5 .*|until [ \"$(curl -s -m 1 http://127.0.0.1:$NEW/health)\" = \"ok $VER\" ]; do sleep 0.25; done|' bin/deploy.sh",
+   "out": ""
+  },
+  {
+   "show": "( for i in $(seq 1 60); do curl -s -o /dev/null -m 2 -w \"%{http_code} \" http://localhost:8080/; sleep 0.1; done; echo ) & sleep 0.5; bin/deploy.sh v3; wait",
+   "out": "200 200 200 200 200 deploy: starting v3 on :9001 (old is on :9002)\n200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 deploy: switching nginx to :9001\n200 200 200 200 200 200 200 200 200 200 deploy: stopping old version on :9002\n200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 \ndeploy: done, serving v3\n2026/12/13 16:45:42 [notice] 10116#10116: signal process started"
+  }
+ ],
+ [
+  {
+   "show": "curl -s -o /dev/null -m 10 -w \"slow request: %{http_code}\\n\" http://localhost:8080/slow & sleep 0.4; bin/deploy.sh v2; wait",
+   "out": "deploy: starting v2 on :9002 (old is on :9001)\ndeploy: switching nginx to :9002\nslow request: 000\ndeploy: stopping old version on :9001\ndeploy: done, serving v2\n2026/12/13 16:45:47 [notice] 10274#10274: signal process started"
+  },
+  {
+   "show": "sed -n '/switching nginx/,/current.port/p' bin/deploy.sh",
+   "out": "echo \"deploy: switching nginx to :$NEW\"\nprintf 'upstream app { server 127.0.0.1:%s; }\\n' \"$NEW\" > $PB/upstream.conf\nnginx -c $PB/nginx.conf -s stop\nsleep 0.5\nnginx -c $PB/nginx.conf\necho $NEW > $PB/current.port"
+  },
+  {
+   "show": "grep -E 'draining|Broken|drained' logs/app-9001.log",
+   "out": "app v1: SIGTERM received, draining in-flight requests\nBrokenPipeError: [Errno 32] Broken pipe\napp v1: drained, exiting"
+  },
+  {
+   "show": "sed -i '/-s stop/,/^nginx -c \\$PB\\/nginx.conf$/c nginx -c $PB/nginx.conf -s reload' bin/deploy.sh",
+   "out": ""
+  },
+  {
+   "show": "curl -s -o /dev/null -m 10 -w \"slow request: %{http_code}\\n\" http://localhost:8080/slow & sleep 0.4; bin/deploy.sh v3; wait",
+   "out": "deploy: starting v3 on :9001 (old is on :9002)\ndeploy: switching nginx to :9001\ndeploy: stopping old version on :9002\nslow request: 200\ndeploy: done, serving v3\n2026/12/13 16:45:51 [notice] 10315#10315: signal process started"
+  }
+ ]
+]
