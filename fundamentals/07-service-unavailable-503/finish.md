@@ -11,3 +11,5 @@ Four different deciders behind the same status code:
 > *"A 503 means the proxy is alive but has no backend it will send traffic to, so I ask who made that decision. I bypass the proxy and hit the app directly. If the app is fine, I look at health-check results (are servers marked down, and why), whether servers were drained or put in maintenance by a deploy, whether a maintenance flag or rule is returning 503 on purpose, and whether rate limits or queues are shedding load. The fix depends on the decider: correct the health check, restore the server's state, remove the flag, or tune the limits. Then I make the deploy tooling clean up after itself even when it fails."*
 
 Full interview breakdown and follow-up traps: see this lab's `README.md` in the repository.
+
+🎬 Video walkthrough of this lab: [Watch on YouTube](https://youtu.be/xAeXEwpphCY)

@@ -1,5 +1,7 @@
 # Lab 07: Service Unavailable - The Proxy With Nowhere to Send You
 
+> 🎬 **Prefer to watch first?** Video walkthrough of this lab: [Watch on YouTube](https://youtu.be/xAeXEwpphCY) (English, with an Arabic audio track you can pick in the player settings)
+
 ### The Interview Prompt
 > *"Users are getting `503 Service Unavailable`. Walk me through what that means and how you investigate."*
 
