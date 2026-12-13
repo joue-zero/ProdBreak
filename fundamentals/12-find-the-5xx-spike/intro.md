@@ -1,5 +1,7 @@
 # Lab 12: Paged for a 5xx Spike
 
+> 🎬 **Prefer to watch first?** Video walkthrough of this lab: [Watch on YouTube](https://youtu.be/b-vdGPhvIII) (English, with an Arabic audio track you can pick in the player settings)
+
 ### The Interview Prompt
 > *"You get paged: the 5xx rate is up. You have access logs and metrics. How do you find out what's wrong?"*
 

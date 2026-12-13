@@ -14,3 +14,5 @@ Four investigations, four slices:
 > *"I treat the page as a symptom and slice it. Status mix first: 502 versus 500 versus 504 points at different layers. Then by route with ids normalised, by minute to find when it started and what changed at that minute (a deploy, a config push, a cron), and by instance to catch one bad node hiding in a healthy average. If a slice is flat, it's not the cause, so I move to the next. I compare rates rather than counts, and I'm careful about the denominator, since health checks and static files dilute the error rate. Once I know where, I mitigate first, with a rollback or by pulling the bad node, and root-cause afterwards."*
 
 Full interview breakdown and follow-up traps: see this lab's `README.md` in the repository.
+
+🎬 Video walkthrough of this lab: [Watch on YouTube](https://youtu.be/b-vdGPhvIII)
