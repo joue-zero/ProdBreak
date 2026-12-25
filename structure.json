@@ -1,6 +1,7 @@
 {
   "items": [
     { "path": "kubernetes" },
-    { "path": "fundamentals" }
+    { "path": "fundamentals" },
+    { "path": "data-operations" }
   ]
 }

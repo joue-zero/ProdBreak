@@ -1,0 +1,31 @@
+{
+  "title": "14: Missing Data and Denied Access",
+  "description": "Two tickets from the users of a bank's data platform: the morning report is empty, and an analyst can't read a table. Follow data from the source to the report, rerun a pipeline without double counting, and tell authentication (real Kerberos) from authorization.",
+  "details": {
+    "intro": {
+      "text": "intro.md"
+    },
+    "steps": [
+      {
+        "title": "Case 1: The Morning Report Is Empty",
+        "text": "step1/text.md",
+        "background": "step1/background.sh",
+        "foreground": "step1/foreground.sh",
+        "verify": "step1/verify.sh"
+      },
+      {
+        "title": "Case 2: Access Denied, Twice",
+        "text": "step2/text.md",
+        "background": "step2/background.sh",
+        "foreground": "step2/foreground.sh",
+        "verify": "step2/verify.sh"
+      }
+    ],
+    "finish": {
+      "text": "finish.md"
+    }
+  },
+  "backend": {
+    "imageid": "ubuntu"
+  }
+}

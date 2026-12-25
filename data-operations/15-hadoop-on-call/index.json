@@ -1,0 +1,31 @@
+{
+  "title": "15: On Call for a Hadoop Cluster",
+  "description": "Two tickets on a real, tiny Hadoop: a job that never starts, and an HDFS DataNode that stopped by itself. Setup downloads Hadoop (about 500 MB), so the first step needs a few minutes.",
+  "details": {
+    "intro": {
+      "text": "intro.md"
+    },
+    "steps": [
+      {
+        "title": "Case 1: The Job That Never Starts",
+        "text": "step1/text.md",
+        "background": "step1/background.sh",
+        "foreground": "step1/foreground.sh",
+        "verify": "step1/verify.sh"
+      },
+      {
+        "title": "Case 2: The Storage Node That Shut Itself Down",
+        "text": "step2/text.md",
+        "background": "step2/background.sh",
+        "foreground": "step2/foreground.sh",
+        "verify": "step2/verify.sh"
+      }
+    ],
+    "finish": {
+      "text": "finish.md"
+    }
+  },
+  "backend": {
+    "imageid": "ubuntu"
+  }
+}
