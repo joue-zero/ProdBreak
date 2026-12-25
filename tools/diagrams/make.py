@@ -274,6 +274,52 @@ def d12():
     c.text(48, 560 - 22, "Normalise ids first  ·  compare rates, not counts  ·  correlate with changes", 16, DIM)
     c.save(out("12-find-the-5xx-spike", "slicing"))
 
+# ---------------------------------------------------------------- 13-15 data operations
+def out_do(lab, name):
+    d = os.path.join(ROOT, "data-operations", lab, "assets"); os.makedirs(d, exist_ok=True)
+    return os.path.join(d, name)
+
+def d13():
+    c = Canvas(1200, 520, "From a complaint to a cause", "The same five moves for every ticket")
+    rows = [("SCOPE", "Who? Since when?", "What changed?", BLUE), ("SPLIT", "CPU, memory,", "disk or network?", AMBER), ("NAME IT", "Which process?", "Who started it?", PURPLE), ("FIX", "The symptom,", "then the cause", GREEN), ("PROVE", "Test again from", "the user's side", RED)]
+    for i, (t, a, b, col) in enumerate(rows):
+        x = 48 + i * 226
+        c.box(x, 160, 196, 210, col, CARD, 18, 3); c.circle(x + 98, 206, 24, col, i + 1)
+        c.text(x + 98, 268, t, 22, col, "800", "middle"); c.text(x + 98, 306, a, 16, FG, anchor="middle"); c.text(x + 98, 332, b, 16, FG, anchor="middle")
+        if i < 4: c.arrow(x + 198, 265, x + 224, 265, DIM, 3, head=9)
+    c.text(48, 440, "The part that hurts is often the victim, not the culprit.", 20, FG, "700")
+    c.text(48, 474, "If you only fix the symptom, the same ticket comes back tomorrow.", 17, DIM)
+    c.save(out_do("13-linux-on-call", "moves"))
+
+def d14():
+    c = Canvas(1200, 480, "Find the last good stage", "Compare the row count at each stop. The fault is between the last good one and the next")
+    st = [("Source", "5,000 rows", GREEN), ("Lake", "5,000 rows", GREEN), ("Warehouse", "3,100 rows", RED), ("Report", "wrong", RED)]
+    for i, (t, n, col) in enumerate(st):
+        x = 48 + i * 292
+        c.box(x, 170, 226, 130, col, CARD, 18, 3); c.text(x + 113, 226, t, 24, FG, "800", "middle"); c.text(x + 113, 264, n, 19, col, "700", "middle")
+        if i < 3: c.arrow(x + 230, 235, x + 288, 235, AMBER if i == 1 else DIM, 5 if i == 1 else 3, head=11)
+    c.text(595, 344, "in this example, look here:", 18, AMBER, "700", "middle"); c.text(595, 372, "the job between the two", 18, AMBER, "700", "middle")
+    c.text(48, 440, "Everything further right only repeats the mistake. Its errors are consequences.", 17, DIM)
+    c.save(out_do("14-pipeline-and-access", "stages"))
+
+def d15():
+    c = Canvas(1200, 600, "HDFS stores, YARN shares", "Both halves run on the same machines")
+    c.box(48, 130, 536, 420, BLUE, CARD, 20, 3); c.text(76, 178, "HDFS: storage", 24, BLUE, "800"); c.text(76, 210, "every block has 3 copies", 17, DIM)
+    c.box(196, 232, 240, 58, BLUE, BG, 14, 2); c.text(316, 269, "NameNode", 20, FG, "700", "middle")
+    for i, bl in enumerate((("A", "B"), ("A", "B"), ("A", "B"))):
+        x = 76 + i * 164; dead = False
+        c.arrow(316, 292, x + 74, 350, RED if dead else DIM, 3, head=9, dash="6 6" if dead else None)
+        c.box(x, 352, 150, 130, RED if dead else GREEN, BG, 14, 3); c.text(x + 75, 384, "dn%d" % (i + 1), 19, FG, "700", "middle")
+        for j, b in enumerate(bl): c.box(x + 20 + j * 58, 404, 50, 50, RED if dead else GREEN, CARD, 8, 2, "5 5" if dead else None); c.text(x + 45 + j * 58, 437, b, 19, RED if dead else GREEN, "700", "middle")
+    c.text(76, 524, "Lose one machine, and A and B still have 2 copies", 16, DIM)
+    c.box(616, 130, 536, 420, AMBER, CARD, 20, 3); c.text(644, 178, "YARN: CPU and memory", 24, AMBER, "800"); c.text(644, 210, "each queue has a limit", 17, DIM)
+    c.text(644, 262, "the cluster, split into two queues", 17, FG, "700"); c.box(644, 276, 192, 60, AMBER, AMBER, 10, 2); c.text(740, 313, "queue 1", 19, BG, "800", "middle")
+    c.box(836, 276, 288, 60, LINE, BG, 10, 2, "6 6"); c.text(980, 313, "queue 2", 17, DIM, anchor="middle")
+    c.box(644, 390, 200, 60, AMBER, BG, 12, 3); c.text(744, 427, "your job", 19, AMBER, "700", "middle"); c.arrow(744, 388, 744, 342, AMBER, 4, dash="7 7")
+    c.text(866, 414, "state ACCEPTED:", 17, FG, "700"); c.text(866, 440, "waiting for a table", 17, DIM)
+    c.text(644, 524, "A job runs inside its queue's share", 16, DIM)
+    c.save(out_do("15-hadoop-on-call", "hadoop"))
+
 # ---------------------------------------------------------------- README banner
 def banner():
     c = Canvas(1200, 400)
@@ -294,5 +340,5 @@ def banner():
     d = os.path.join(ROOT, "docs"); os.makedirs(d, exist_ok=True)
     c.save(os.path.join(d, "banner"))
 
-for f in (d03, d04, d05, d06, d07, d08, d08b, d09, d10, d11, d12, banner):
+for f in (d03, d04, d05, d06, d07, d08, d08b, d09, d10, d11, d12, d13, d14, d15, banner):
     f(); print("drew", f.__name__)

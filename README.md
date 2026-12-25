@@ -20,7 +20,7 @@ Nothing to install: each lab opens in your browser.
 
 ## Where to start
 
-New to this? Take the **Fundamentals** course in order (03 → 12). It is one Ubuntu VM per lab, and it makes the Kubernetes labs much easier. Already comfortable with proxies and 5xx errors? Go straight to Kubernetes.
+New to this? Take the **Fundamentals** course in order (03 → 12). It is one Ubuntu VM per lab, and it makes the Kubernetes labs much easier. Already comfortable with proxies and 5xx errors? Go straight to Kubernetes. Interviewing for a data platform or support role? Do **Data Operations** (13 → 15) after labs 03 and 04.
 
 ## Labs
 
@@ -48,11 +48,21 @@ One Ubuntu VM per lab. Full ladder and the reasoning behind the order: [`fundame
 | 01: Ghost Deployment | *"A deployment succeeded, but traffic still goes to the old version."* | 1. Service selector drift<br>2. Readiness stall (`maxUnavailable: 0` protecting v1)<br>3. Gateway traffic pinned to stable (`subPath` ConfigMap, no hot reload)<br>4. Stale node image cache (moving tag + `IfNotPresent`) | [Killercoda](https://killercoda.com/joue-zero/course/kubernetes/01-ghost-deployment) · [Notes](kubernetes/01-ghost-deployment/README.md) |
 | 02: Healthy Pods, 504 Timeouts | *"Pods are `1/1 Running`, but users get 504s."* | 1. Gateway timeout shorter than the endpoint's real latency<br>2. Shallow `/healthz` hiding an egress `NetworkPolicy` blackhole<br>3. CFS CPU throttling under a tight CPU limit | [Killercoda](https://killercoda.com/joue-zero/course/kubernetes/02-healthy-pods-504) · [Notes](kubernetes/02-healthy-pods-504/README.md) |
 
+### Data operations: on call for a data platform
+
+One Ubuntu VM per lab, with real services: PostgreSQL, Kerberos, HDFS and YARN. Overview: [`data-operations/README.md`](data-operations/README.md).
+
+| Lab | Interview prompt | Failure variants you debug | Open |
+| :-- | :-- | :-- | :-- |
+| 13: On Call for a Linux Server | *"A user says the server is slow, or the service is down."* | 1. I/O wait from a misscheduled backup<br>2. Deleted log still open, no restart allowed<br>3. OOM killer picks the wrong victim<br>4. New port missing in the firewall | [Killercoda](https://killercoda.com/joue-zero/course/data-operations/13-linux-on-call) · [Notes](data-operations/13-linux-on-call/README.md) |
+| 14: Missing Data and Denied Access | *"The morning report is empty. A user can't read a table."* | 1. Connection leak starves the nightly extract<br>2. Expired Kerberos ticket, then a missing group | [Killercoda](https://killercoda.com/joue-zero/course/data-operations/14-pipeline-and-access) · [Notes](data-operations/14-pipeline-and-access/README.md) |
+| 15: On Call for a Hadoop Cluster | *"A job is stuck. A DataNode is dead. Did we lose data?"* | 1. YARN queue held by a forgotten session<br>2. DataNode stopped by one failed disk | [Killercoda](https://killercoda.com/joue-zero/course/data-operations/15-hadoop-on-call) · [Notes](data-operations/15-hadoop-on-call/README.md) |
+
 Each lab folder has a `README.md` with the interview breakdown (60-second answer, investigation order, follow-up traps) and a Killercoda scenario with hints, solutions and automated checks.
 
 ## Repository layout
 ```
-<topic>/                  e.g. kubernetes/, fundamentals/, cicd/  (fundamentals/ is one flat course, ordered by lab number)
+<topic>/                  e.g. kubernetes/, fundamentals/, data-operations/  (fundamentals/ is one flat course, ordered by lab number)
   structure.json          lab order within the topic
   NN-lab-name/            one interview question = one lab
     index.json            Killercoda scenario definition
@@ -62,7 +72,7 @@ tests/solutions/<topic>/NN-lab-name/stepN.sh   reference fixes used by tests/run
 ```
 
 ## How it works
-- `NN-name/index.json`: Killercoda scenario definition (2-node kubeadm cluster for `kubernetes/`, a single Ubuntu VM for `fundamentals/`).
+- `NN-name/index.json`: Killercoda scenario definition (2-node kubeadm cluster for `kubernetes/`, a single Ubuntu VM for `fundamentals/` and `data-operations/`).
 - `stepN/background.sh`: injects the incident when you enter the step.
 - `stepN/verify.sh`: the **Check** button. It tests real behaviour (live `curl`s), not YAML text.
 - `tests/`: proves every lab is solvable (see below).
@@ -89,6 +99,14 @@ for lab in 03-service-wont-stay-up 04-refused-timeout-reset 05-bad-request-by-ha
            09-internal-server-error-500 10-containers-are-just-processes \
            11-zero-downtime-deploys 12-find-the-5xx-spike; do
   bash tests/run-lab.sh fundamentals/$lab
+done
+```
+
+The `data-operations/` labs need the same kind of disposable VM. They also replace `/etc/krb5.conf`, recreate a user called `sara`, and install Hadoop in `/opt/hadoop`:
+
+```bash
+for lab in 13-linux-on-call 14-pipeline-and-access 15-hadoop-on-call; do
+  bash tests/run-lab.sh data-operations/$lab
 done
 ```
 
